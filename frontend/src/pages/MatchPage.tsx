@@ -1,4 +1,5 @@
 import type { MatchState } from '@krikbuzz/shared';
+import { motion } from 'framer-motion';
 import { lazy, Suspense, useEffect, useRef, type ComponentType } from 'react';
 import { Navigate, NavLink, useParams } from 'react-router';
 import { KrikAiPanel } from '@/components/assistant/KrikAiPanel';
@@ -65,8 +66,13 @@ export default function MatchPage() {
                 {Object.entries(TABS).map(([key, { label }]) => (
                   <li key={key}>
                     <NavLink to={matchPath(key === 'overview' ? '' : key)} end className={({ isActive }) =>
-                      cn('block border-b-2 px-3.5 py-3.5 text-sm font-semibold transition-colors', isActive ? 'border-pitch text-ink' : 'border-transparent text-muted hover:text-ink')}>
-                      {label}
+                      cn('relative block px-3.5 py-3.5 text-sm font-semibold transition-colors', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
+                      {({ isActive }) => (
+                        <>
+                          {label}
+                          {isActive && <motion.span layoutId="tab-line" aria-hidden className="absolute inset-x-3 bottom-0 h-0.75 rounded-t-full bg-pitch" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                        </>
+                      )}
                     </NavLink>
                   </li>
                 ))}

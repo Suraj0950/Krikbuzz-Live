@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { ApiError, errorMessage } from '@/services/api';
-import { LogoMark } from './Logo';
+import { AuthBackdrop } from './AuthBackdrop';
 import { useDocumentTitle } from './PageTitle';
 
 export interface AuthField {
@@ -66,11 +66,12 @@ export function AuthForm<Schema extends z.ZodType>({ title, subtitle, submitLabe
   };
 
   return (
-    <div className="mx-auto max-w-md py-4 sm:py-10">
-      <LogoMark className="size-14" />
-      <h1 className="mt-5 text-3xl font-bold">{title}</h1>
-      <p className="mt-2 text-muted">{subtitle}</p>
-      <form noValidate onSubmit={(event) => void submit(event)} className="mt-7 space-y-5 rounded-card border border-line/70 bg-card p-5 shadow-card sm:p-7">
+    <div className="relative isolate grid items-center gap-14 py-4 sm:py-10 lg:min-h-[calc(100dvh-14rem)] lg:grid-cols-[minmax(0,1fr)_27rem]">
+      <AuthBackdrop />
+      <div className="mx-auto w-full max-w-md lg:order-last">
+      <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+      <p className="mt-2 text-ink/80">{subtitle}</p>
+      <form noValidate onSubmit={(event) => void submit(event)} className="mt-7 space-y-5 rounded-card border border-line/70 bg-card/90 p-5 shadow-card backdrop-blur-xl sm:p-7">
         {formError && <p role="alert" className="rounded-xl bg-danger/12 px-4 py-3 text-sm text-danger">{formError}</p>}
         {fields.map(({ name, label, type, autoComplete, hint }) => (
           <TextField key={name} name={name} label={label} hint={hint} error={errors[name]} autoComplete={autoComplete} required
@@ -85,7 +86,8 @@ export function AuthForm<Schema extends z.ZodType>({ title, subtitle, submitLabe
         ))}
         <Button type="submit" isLoading={isSubmitting} className="w-full">{submitLabel}</Button>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">{footer}</p>
+      <p className="mt-5 text-center text-sm text-ink/80">{footer}</p>
+      </div>
     </div>
   );
 }

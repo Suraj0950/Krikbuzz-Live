@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/saira": "^6.0.0",
     "@fontsource-variable/space-grotesk": "^6.0.0",
     "@krikbuzz/shared": "*",
     "@tanstack/react-query": "^5.108.9",

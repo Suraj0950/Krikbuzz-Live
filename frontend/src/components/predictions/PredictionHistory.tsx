@@ -14,7 +14,7 @@ export function PredictionStatsGrid({ stats }: { stats: PredictionStats }) {
       {items.map(([label, value]) => (
         <div key={label} className="flex flex-col-reverse">
           <dt className="text-xs text-muted sm:text-sm">{label}</dt>
-          <dd className="font-display text-xl font-bold tabular-nums sm:text-2xl">{value}</dd>
+          <dd className="score-type text-2xl font-bold sm:text-3xl">{value}</dd>
         </div>
       ))}
     </dl>

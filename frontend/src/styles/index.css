@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/saira/wdth.css';
 
 @theme {
   --color-*: initial;
@@ -20,6 +21,7 @@
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
+  --font-score: 'Saira Variable', 'Space Grotesk Variable', sans-serif;
 
   --radius-card: 1.125rem;
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
@@ -28,6 +30,11 @@
   @keyframes pulse-ring {
     0% { box-shadow: 0 0 0 0 rgb(182 242 58 / 0.55); }
     100% { box-shadow: 0 0 0 0.55rem rgb(182 242 58 / 0); }
+  }
+  --animate-camera-flash: camera-flash 5s ease-in-out infinite;
+  @keyframes camera-flash {
+    0%, 92%, 100% { opacity: 0; }
+    95% { opacity: 1; }
   }
 }
 
@@ -39,6 +46,8 @@
   }
   body {
     min-height: 100dvh;
+    /* The stadium scene is as wide as the window, scrollbar included. */
+    overflow-x: clip;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -54,12 +63,19 @@
   ::selection { background: rgb(0 214 143 / 0.35); }
 }
 
-/* Floodlit outfield behind the featured match: mown stripes and the inner circle. */
+/* Condensed scoreboard numerals. */
+@utility score-type {
+  font-family: var(--font-score);
+  font-stretch: 76%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Mown outfield lit in the colour of the batting team, which the element sets as --team. */
 @utility outfield {
   background:
-    radial-gradient(38rem 22rem at 0% 0%, rgb(255 255 255 / 0.07), transparent 65%),
-    radial-gradient(38rem 22rem at 100% 0%, rgb(255 255 255 / 0.05), transparent 65%),
-    repeating-linear-gradient(100deg, rgb(0 214 143 / 0.05) 0 3.5rem, transparent 3.5rem 7rem),
+    radial-gradient(34rem 16rem at 0% 0%, color-mix(in oklab, var(--team, var(--color-pitch)) 34%, transparent), transparent 70%),
+    repeating-linear-gradient(100deg, rgb(0 214 143 / 0.06) 0 3.5rem, transparent 3.5rem 7rem),
     linear-gradient(170deg, #12302f 0%, #111e2e 48%, var(--color-card) 100%);
 }
 

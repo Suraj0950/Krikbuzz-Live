@@ -18,7 +18,7 @@ export function BallChip({ ball, className = 'size-10' }: { ball: Ball; classNam
       role="img"
       aria-label={`Ball ${ballPosition(ball)}: ${describeBall(ball)}`}
       title={`${ballPosition(ball)} · ${describeBall(ball)}`}
-      className={cn('grid shrink-0 place-items-center rounded-full font-display font-bold', label.length > 2 ? 'text-xs' : 'text-sm', TONES[ballTone(ball)], className)}
+      className={cn('grid shrink-0 place-items-center rounded-full score-type font-bold', label.length > 2 ? 'text-sm' : 'text-lg', TONES[ballTone(ball)], className)}
     >
       {label}
     </span>

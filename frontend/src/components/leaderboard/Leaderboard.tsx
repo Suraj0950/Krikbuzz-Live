@@ -25,7 +25,7 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
             <Avatar name={entry.username} className={cn('mx-auto', index === 0 ? 'size-16 text-lg' : 'size-12 text-sm')} />
             <p className="mt-2 truncate text-sm font-semibold">{entry.username}</p>
             <p className="mb-2 text-sm text-muted tabular-nums">{entry.totalPoints} pts</p>
-            <div className={cn('grid place-items-center rounded-t-xl font-display text-3xl font-bold', height, bar)}><span className="sr-only">Rank </span>{entry.rank}</div>
+            <div className={cn('grid place-items-center rounded-t-xl score-type text-5xl font-extrabold', height, bar)}><span className="sr-only">Rank </span>{entry.rank}</div>
           </li>
         );
       })}
@@ -33,15 +33,17 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
   );
 }
 
+const MEDALS = ['bg-lime text-night', 'bg-pitch text-night', 'bg-line text-ink'];
+
 function Row({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) {
   return (
     <tr className={isMe ? 'bg-pitch/10' : undefined}>
-      <td className="py-3 pl-4 font-display font-bold tabular-nums sm:pl-5">{entry.rank}</td>
+      <td className="py-3 pl-4 sm:pl-5"><span className={cn('grid size-7 place-items-center rounded-full score-type text-base font-bold', MEDALS[entry.rank - 1])}>{entry.rank}</span></td>
       <th scope="row" className="max-w-0 px-2 py-3 text-left font-semibold">
         <span className="flex items-center gap-2.5"><Avatar name={entry.username} className="size-8 text-xs" /><span className="truncate">{entry.username}{isMe && <span className="font-normal text-pitch"> (you)</span>}</span></span>
       </th>
       <td className="px-2 py-3 text-right tabular-nums text-muted">{entry.correctPredictions}/{entry.totalPredictions}</td>
-      <td className="py-3 pr-4 pl-2 text-right font-display text-base font-bold tabular-nums sm:pr-5">{entry.totalPoints}</td>
+      <td className="py-3 pr-4 pl-2 text-right score-type text-xl font-bold sm:pr-5">{entry.totalPoints}</td>
     </tr>
   );
 }

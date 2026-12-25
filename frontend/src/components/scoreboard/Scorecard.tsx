@@ -1,5 +1,5 @@
 import { formatOvers, getTeam, runRate, strikeRate, type InningsState } from '@krikbuzz/shared';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 
 const number = 'px-2 py-2.5 text-right tabular-nums';
@@ -25,10 +25,10 @@ export function Scorecard({ innings }: { innings: InningsState }) {
   const yetToBat = team.squad.slice(innings.batting.length).map((player) => player.name);
   return (
     <section aria-label={`${team.name} scorecard`} className="overflow-hidden rounded-card border border-line/70 bg-card shadow-card">
-      <header className="flex items-center gap-3 px-4 py-4 sm:px-5">
-        <TeamCrest teamId={team.id} className="size-10" />
+      <header className="outfield flex items-center gap-3 px-4 py-4 sm:px-5" style={{ '--team': team.color } as CSSProperties}>
+        <TeamCrest teamId={team.id} className="size-13" />
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{team.name}</h2>
-        <p className="font-display text-2xl font-bold tabular-nums">{innings.runs}/{innings.wickets} <span className="text-base font-medium text-muted">({formatOvers(innings.legalBalls)})</span></p>
+        <p className="score-type text-3xl font-extrabold">{innings.runs}/{innings.wickets} <span className="text-lg font-medium text-muted">({formatOvers(innings.legalBalls)})</span></p>
       </header>
 
       <Table caption={`${team.name} batting`} columns={['Batter', 'R', 'B', '4s', '6s', 'SR']}>
@@ -38,7 +38,7 @@ export function Scorecard({ innings }: { innings: InningsState }) {
               {line.name}
               <span className={`block text-xs font-normal ${line.isOut ? 'text-muted' : 'text-pitch'}`}>{line.dismissal ?? 'not out'}</span>
             </th>
-            <td className={`${number} font-display text-base font-bold`}>{line.runs}</td>
+            <td className={`${number} score-type text-xl leading-none font-bold`}>{line.runs}</td>
             <td className={number}>{line.balls}</td>
             <td className={number}>{line.fours}</td>
             <td className={number}>{line.sixes}</td>
@@ -58,7 +58,7 @@ export function Scorecard({ innings }: { innings: InningsState }) {
             <td className={number}>{formatOvers(line.legalBalls)}</td>
             <td className={number}>{line.maidens}</td>
             <td className={number}>{line.runs}</td>
-            <td className={`${number} font-display text-base font-bold`}>{line.wickets}</td>
+            <td className={`${number} score-type text-xl leading-none font-bold`}>{line.wickets}</td>
             <td className={number}>{line.dots}</td>
             <td className={`${number} pr-4 text-muted sm:pr-5`}>{runRate(line.runs, line.legalBalls).toFixed(1)}</td>
           </tr>

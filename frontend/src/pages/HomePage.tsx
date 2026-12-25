@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { AskPrompt } from '@/components/assistant/AskPrompt';
 import { CommentaryFeed } from '@/components/commentary/CommentaryFeed';
 import { Leaderboard } from '@/components/leaderboard/Leaderboard';
 import { useDocumentTitle } from '@/components/layout/PageTitle';
@@ -8,6 +9,7 @@ import { FixtureCard } from '@/components/match/FixtureCard';
 import { PredictionCard } from '@/components/predictions/PredictionCard';
 import { LastSixBalls } from '@/components/scoreboard/BallStrips';
 import { CreaseCard } from '@/components/scoreboard/CreaseCard';
+import { InningsTrack } from '@/components/scoreboard/InningsTrack';
 import { LiveScoreHero } from '@/components/scoreboard/LiveScoreHero';
 import { buttonStyles } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -43,7 +45,8 @@ export default function HomePage() {
       <MatchGate>
         {(match) => (
           <LiveScoreHero state={match}>
-            <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-10">
+              {match.innings.length > 0 && <InningsTrack innings={match.innings.at(-1)!} />}
               <LastSixBalls balls={match.recentBalls} />
               <Link to={matchPath()} className={buttonStyles()}>Open match centre<ArrowRight className="size-4" aria-hidden /></Link>
             </div>
@@ -52,11 +55,12 @@ export default function HomePage() {
       </MatchGate>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="space-y-6">
-          {innings && <Card title="At the crease"><CreaseCard innings={innings} /></Card>}
-          <Card title="Latest commentary" bodyClassName="" action={<SeeAll to={matchPath('commentary')} label="Full commentary" />}><CommentaryFeed limit={6} /></Card>
+          {innings && <Card title="At the crease" bodyClassName=""><CreaseCard innings={innings} /></Card>}
+          <Card title="Latest commentary" bodyClassName="" action={<SeeAll to={matchPath('commentary')} label="Full commentary" />}><CommentaryFeed limit={9} /></Card>
         </div>
         <div className="space-y-6">
           <PredictionCard />
+          <AskPrompt />
           <Card title="Leaderboard" bodyClassName="" action={<SeeAll to={matchPath('leaderboard')} label="Full table" />}><Leaderboard limit={5} /></Card>
           <AdminControls />
         </div>

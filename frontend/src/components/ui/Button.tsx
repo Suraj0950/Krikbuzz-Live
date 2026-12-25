@@ -11,7 +11,7 @@ const SIZES = { sm: 'h-9 px-3 text-sm', md: 'h-11 px-5 text-sm', icon: 'size-11'
 
 export const buttonStyles = (variant: keyof typeof VARIANTS = 'primary', size: keyof typeof SIZES = 'md', extra?: string): string =>
   cn(
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap transition-colors',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap transition active:scale-[0.97]',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],

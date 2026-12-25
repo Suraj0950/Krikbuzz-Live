@@ -1,5 +1,5 @@
 import { PREDICTION_BUCKETS, describeOver, legalBallsUntilLock, nextOpenOver, type PredictionBucket } from '@krikbuzz/shared';
-import { Check, Lock, Timer } from 'lucide-react';
+import { Check, Flame, Gauge, Lock, Shield, Timer, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -15,7 +15,11 @@ import { showToast } from '@/store/toastStore';
 import { cn } from '@/utils/cn';
 import { plural } from '@/utils/format';
 
-const HINTS: Record<PredictionBucket, string> = { '0-5': 'Tight', '6-10': 'Steady', '11+': 'Explosive' };
+const BUCKETS: Record<PredictionBucket, { hint: string; icon: LucideIcon }> = {
+  '0-5': { hint: 'Tight', icon: Shield },
+  '6-10': { hint: 'Steady', icon: Gauge },
+  '11+': { hint: 'Explosive', icon: Flame },
+};
 
 /** Predict the next over. Lock state comes from the live score, and the server has the final say. */
 export function PredictionCard() {
@@ -49,20 +53,22 @@ export function PredictionCard() {
 
   return (
     <Card title="Predict the next over" action={
-      <Badge tone={ballsLeft <= 1 ? 'danger' : 'lime'}><Timer className="size-3.5" aria-hidden />{ballsLeft === 0 ? 'Locks on the next ball' : `Locks in ${plural(ballsLeft, 'ball')}`}</Badge>
+      <Badge tone={ballsLeft <= 1 ? 'danger' : 'lime'}><Timer className="size-3.5" aria-hidden />{ballsLeft === 0 ? 'Locks next ball' : `Locks in ${plural(ballsLeft, 'ball')}`}</Badge>
     }>
       <p className="text-sm text-muted">Runs in <span className="font-semibold text-ink">{describeOver(target)}</span>, extras included.</p>
       <div role="radiogroup" aria-label="Runs in the next over" className="mt-4 grid grid-cols-3 gap-2.5">
         {PREDICTION_BUCKETS.map((bucket) => {
           const isSelected = selected === bucket;
+          const { hint, icon: Icon } = BUCKETS[bucket];
           return (
             <button key={bucket} type="button" role="radio" aria-checked={isSelected} disabled={!isLoggedIn || submitted !== undefined || predict.isPending}
               onClick={() => setChoice({ key, bucket })}
-              className={cn('relative rounded-xl border-2 px-2 py-4 text-center transition-colors disabled:cursor-not-allowed',
-                isSelected ? 'border-pitch bg-pitch/12' : 'border-line bg-stand', !isSelected && 'enabled:hover:border-muted', !isSelected && submitted && 'opacity-45')}>
-              {isSelected && <Check className="absolute top-2 right-2 size-4 text-pitch" aria-hidden />}
-              <span className="block font-display text-2xl font-bold tabular-nums">{bucket}</span>
-              <span className="mt-0.5 block text-xs text-muted">{HINTS[bucket]}</span>
+              className={cn('relative rounded-xl px-2 pt-4 pb-3.5 text-center transition disabled:cursor-not-allowed',
+                isSelected ? 'bg-pitch text-night' : 'bg-raised', !isSelected && 'enabled:hover:-translate-y-0.5 enabled:hover:bg-line', !isSelected && submitted && 'opacity-45')}>
+              {isSelected && <Check className="absolute top-2 right-2 size-4" strokeWidth={3} aria-hidden />}
+              <Icon className={cn('mx-auto size-5', !isSelected && 'text-pitch')} aria-hidden />
+              <span className="mt-1.5 block score-type text-3xl leading-none font-extrabold">{bucket}</span>
+              <span className={cn('mt-1 block text-xs', isSelected ? 'font-semibold' : 'text-muted')}>{hint}</span>
             </button>
           );
         })}

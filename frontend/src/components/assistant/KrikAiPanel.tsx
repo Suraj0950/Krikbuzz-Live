@@ -6,14 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { useLiveMatch } from '@/context/LiveMatchProvider';
 import { useAssistantStore, type AssistantTurn } from '@/store/assistantStore';
 import { cn } from '@/utils/cn';
-
-const SUGGESTIONS = [
-  'Who is the top scorer?',
-  'How many wickets have fallen?',
-  'What is the current run rate?',
-  'How many runs are required?',
-  'Who is the current bowler?',
-];
+import { SUGGESTIONS } from './suggestions';
 
 const TypingIndicator = () => (
   <span role="status" className="flex h-6 items-center gap-1.5">
