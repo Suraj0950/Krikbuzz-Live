@@ -14,13 +14,14 @@ function seeded(seed: number): () => number {
 }
 
 describe('generateBall', () => {
-  it('plays 20,000 deliveries without ever breaking the laws or the totals', () => {
-    const rng = seeded(7);
+  // 20,000 deliveries in four parts, so that no part nears the timeout on a slow machine.
+  it.each([7, 8, 9, 10])('plays 5,000 deliveries without ever breaking the laws or the totals (seed %i)', (seed) => {
+    const rng = seeded(seed);
     let state = createMatchState('demo');
     let fixtureBalls: Ball[] = [];
     const seen = new Set<string>();
 
-    for (let i = 1; i <= 20_000; i += 1) {
+    for (let i = 1; i <= 5_000; i += 1) {
       const wasFreeHit = state.innings.at(-1)?.isFreeHit && !state.innings.at(-1)!.isComplete;
       const ball = generateBall(state, rng);
       expect(ball.seq).toBe(i);
