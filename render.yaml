@@ -15,8 +15,8 @@ services:
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    # Free instances sleep when idle, which would stop the match.
-    plan: 0.5c-512mb
+    # Free instances sleep after 15 idle minutes, which pauses the match. Use 0.5c-512mb to keep it running.
+    plan: free
     healthCheckPath: /api/ready
     envVars:
       - { key: NODE_ENV, value: production }
