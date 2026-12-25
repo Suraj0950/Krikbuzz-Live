@@ -7,15 +7,15 @@ The backend holds WebSocket connections open and bowls continuously, so it needs
 | Frontend | Vercel | [`vercel.json`](../vercel.json) |
 | Backend | Render (or Railway, Fly.io) | [`render.yaml`](../render.yaml), [`backend/Dockerfile`](../backend/Dockerfile) |
 | MongoDB | Atlas | |
-| Redis | Upstash or any Redis over TCP | |
+| Redis | Render Key Value | [`render.yaml`](../render.yaml) |
 
 **This project has not been deployed to these platforms.** The Docker setups below have been run and tested locally; the hosted steps follow each platform's documented configuration.
 
 ## Hosted
 
-1. **MongoDB Atlas.** Create a cluster and a user with read and write access to one database. Allow the backend's addresses. Copy the connection string and add the database name: `mongodb+srv://USER:PASSWORD@HOST/krikbuzz`.
-2. **Redis.** Create a database in the backend's region, with eviction turned off. Copy the TCP address (`rediss://...`), not the REST one.
-3. **Backend.** In Render, choose New > Blueprint and select the repository. Fill in the values it asks for. For `FRONTEND_URL`, use the Vercel address without a trailing slash.
+1. **MongoDB Atlas.** Create a cluster near the backend, which `render.yaml` places in Singapore, and a user with read and write access to one database. Copy the connection string and add the database name: `mongodb+srv://USER:PASSWORD@HOST/krikbuzz`. Under Network Access, allow the outbound addresses that Render lists for the service.
+2. **Redis.** The Render blueprint creates it. To use another provider, set `REDIS_URL` to its TCP address with eviction turned off. Avoid plans billed per command: one backend sends about 30 commands a second, or 2.7 million a day.
+3. **Backend.** In Render, choose New > Blueprint and select the repository. Fill in the values it asks for, with `none` for `AI_PROVIDER` if you have no key. For `FRONTEND_URL`, use the Vercel address without a trailing slash.
 4. **Frontend.** Import the repository in Vercel and keep the root directory. Set `VITE_API_URL` to the backend's origin, for example `https://krikbuzz-backend.onrender.com`. It is compiled into the site, so redeploy after changing it. The WebSocket address is derived from it (`https` becomes `wss`).
 5. **Verify.** This checks the API, dependencies, replay and a live ball:
 
@@ -63,4 +63,4 @@ Put a TLS proxy in front of port 8080 and set `TRUST_PROXY_HOPS=2`. Scale a role
 
 - **Releases.** On `SIGTERM` the backend stops bowling, hands over the simulator lease, closes sockets with code 1012 and finishes running jobs. Fans reconnect and receive anything they missed.
 - **Logs** are JSON on standard output.
-- **Storage.** The match produces about 35,000 balls a day, and nothing is deleted. Plan for growth, or start again with an empty database.
+- **Storage.** The match produces about 35,000 balls a day, and nothing is deleted. That is roughly 28 MB a day, so a 512 MB free Atlas cluster fills in about 18 days. Plan for growth, or start again with an empty database.

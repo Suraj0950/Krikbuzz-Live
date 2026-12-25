@@ -1,20 +1,32 @@
-# Render blueprint for the backend. MongoDB Atlas and a TCP Redis are provisioned separately.
+# Render blueprint for the backend and its Redis. MongoDB Atlas is provisioned separately.
 services:
+  - type: keyvalue
+    name: krikbuzz-redis
+    region: singapore
+    plan: free
+    # Commentary jobs live here, so keys must never be evicted.
+    maxmemoryPolicy: noeviction
+    # Reachable only from services in the same Render workspace and region.
+    ipAllowList: []
+
   - type: web
     name: krikbuzz-backend
+    region: singapore
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     # Free instances sleep when idle, which would stop the match.
-    plan: starter
+    plan: 0.5c-512mb
     healthCheckPath: /api/ready
     envVars:
       - { key: NODE_ENV, value: production }
       - { key: JWT_SECRET, generateValue: true }
       - { key: MONGODB_URI, sync: false }
-      - { key: REDIS_URL, sync: false }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: krikbuzz-redis, property: connectionString }
       - { key: FRONTEND_URL, sync: false }
       - { key: ADMIN_EMAIL, sync: false }
       - { key: ADMIN_PASSWORD, sync: false }
-      - { key: AI_PROVIDER, value: none }
+      # none, gemini, groq or openrouter
+      - { key: AI_PROVIDER, sync: false }
       - { key: AI_API_KEY, sync: false }
