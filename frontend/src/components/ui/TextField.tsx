@@ -20,8 +20,8 @@ export function TextField({ label, error, hint, trailing, className, ...input }:
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
           className={cn(
-            'h-12 w-full rounded-xl border bg-night/60 px-4 text-base placeholder:text-muted/70',
-            error ? 'border-danger' : 'border-line hover:border-muted/60',
+            'h-12 w-full rounded-2xl border bg-night/50 px-4 text-base placeholder:text-muted/70',
+            error ? 'border-danger' : 'border-white/14 hover:border-white/30',
             trailing ? 'pr-12' : '',
             className,
           )}

@@ -32,12 +32,14 @@ test('a new fan can sign up, predict, chat and be moderated', async ({ page }) =
   await signUp(page);
 
   await page.goto('/match/demo/predictions');
+  // The over can turn at any step, which clears the choice, so try again until the server has saved one.
+  const saved = page.getByText('You said 6-10').first();
   await expect(async () => {
-    await page.getByRole('radio', { name: /6-10/ }).click({ timeout: 1000 });
-    await page.getByRole('button', { name: 'Submit prediction' }).click({ timeout: 1000 });
-    await expect(page.getByText('Submitted', { exact: true })).toBeVisible({ timeout: 2000 });
+    if (await saved.isVisible()) return;
+    await page.getByRole('radio', { name: /6-10/ }).click({ timeout: 3000 });
+    await page.getByRole('button', { name: 'Submit prediction' }).click({ timeout: 3000 });
+    await expect(saved).toBeVisible({ timeout: 3000 });
   }).toPass();
-  await expect(page.getByText('You said 6-10').first()).toBeVisible();
 
   await page.goto('/match/demo/fan-zone');
   const message = `Cracking match ${Date.now()}`;

@@ -13,11 +13,11 @@ export function InningsTrack({ innings }: { innings: InningsState }) {
       <div role="img" aria-label={`Runs by over: ${bowled.map((over) => over.runs).join(', ') || 'none yet'}`} className="flex h-20 items-end gap-1 sm:gap-1.5">
         {Array.from({ length: OVERS_PER_INNINGS }, (_, index) => {
           const over = bowled[index];
-          if (!over) return <span key={index} className="h-1 flex-1 rounded-full bg-line" />;
+          if (!over) return <span key={index} className="h-1 flex-1 rounded-full bg-white/12" />;
           return (
             <span key={index} title={`Over ${index + 1}: ${plural(over.runs, 'run')}, ${plural(over.wickets, 'wicket')}`} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               {Array.from({ length: Math.min(over.wickets, 3) }, (_, wicket) => <span key={wicket} className="size-1.5 shrink-0 rounded-full bg-danger" />)}
-              <span className={`min-h-1 w-full rounded-t-sm transition-[height] duration-300 ${isLive && index === bowled.length - 1 ? 'bg-lime' : 'bg-(--team)'}`} style={{ height: `${(over.runs / tallest) * 78}%` }} />
+              <span className={`min-h-1 w-full rounded-md transition-[height] duration-300 ${isLive && index === bowled.length - 1 ? 'bg-lime' : 'bg-linear-to-t from-(--team)/55 to-(--team)'}`} style={{ height: `${(over.runs / tallest) * 78}%` }} />
             </span>
           );
         })}

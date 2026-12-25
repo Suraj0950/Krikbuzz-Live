@@ -22,7 +22,7 @@ function OverDivider({ item, items }: { item: CommentaryItem; items: CommentaryI
   const { innings, over, battingTeam } = item.ball;
   const runs = items.filter(({ ball }) => ball.innings === innings && ball.over === over).reduce((sum, { ball }) => sum + ball.runs, 0);
   return (
-    <li className="flex justify-between bg-stand px-4 py-2 text-sm sm:px-5">
+    <li className="mx-2 mt-3 mb-1 flex justify-between rounded-full bg-white/6 px-4 py-2 text-sm sm:mx-3">
       <span className="font-semibold">Over {over + 1}</span>
       <span className="text-muted">{getTeam(battingTeam).short}, {runs} {runs === 1 ? 'run' : 'runs'}</span>
     </li>
@@ -59,17 +59,17 @@ export function CommentaryFeed({ limit }: { limit?: number }) {
   return (
     <>
       {!isPreview && (
-        <div role="group" aria-label="Filter commentary" className="flex gap-2 overflow-x-auto border-b border-line/60 px-4 py-3 sm:px-5">
+        <div role="group" aria-label="Filter commentary" className="flex gap-2 overflow-x-auto px-5 pt-3 pb-1 sm:px-6">
           {(Object.keys(FILTERS) as Filter[]).map((key) => (
             <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}
-              className={cn('h-9 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors', filter === key ? 'bg-pitch text-night' : 'bg-raised text-muted hover:text-ink')}>
+              className={cn('h-9 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors', filter === key ? 'bg-pitch text-night' : 'bg-white/7 text-ink/75 hover:text-ink')}>
               {FILTERS[key].label}
             </button>
           ))}
         </div>
       )}
       {items.length === 0 && <EmptyState icon={MessageSquareText} title={`No ${FILTERS[filter].label.toLowerCase()} in the loaded overs`}>Load older balls to look further back.</EmptyState>}
-      <ol className="divide-y divide-line/40">
+      <ol className="py-2">
         {items.map((item, index) => {
           const previous = items[index - 1]?.ball;
           const startsOver = !isPreview && filter === 'all' && (previous?.over !== item.ball.over || previous.innings !== item.ball.innings);
@@ -82,7 +82,7 @@ export function CommentaryFeed({ limit }: { limit?: number }) {
         })}
       </ol>
       {!isPreview && olderBefore && (
-        <div className="flex justify-center border-t border-line/60 p-4">
+        <div className="flex justify-center p-4 pt-1">
           <Button variant="secondary" isLoading={isLoadingOlder} onClick={() => void loadOlder()}>Load older balls</Button>
         </div>
       )}

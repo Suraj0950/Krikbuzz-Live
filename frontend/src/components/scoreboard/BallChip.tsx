@@ -3,12 +3,12 @@ import { ballPosition, ballTone, describeBall, type BallTone } from '@/utils/bal
 import { cn } from '@/utils/cn';
 
 const TONES: Record<BallTone, string> = {
-  wicket: 'bg-danger text-night',
-  six: 'bg-lime text-night',
-  four: 'bg-pitch text-night',
+  wicket: 'bg-danger text-night shadow-[0_0_18px_-3px_var(--color-danger)]',
+  six: 'bg-lime text-night shadow-[0_0_18px_-3px_var(--color-lime)]',
+  four: 'bg-pitch text-night shadow-[0_0_18px_-3px_var(--color-pitch)]',
   extra: 'bg-raised text-innings-1 ring-1 ring-inset ring-innings-1/50',
-  runs: 'bg-raised text-ink ring-1 ring-inset ring-line',
-  dot: 'bg-raised text-muted ring-1 ring-inset ring-line',
+  runs: 'bg-white/10 text-ink ring-1 ring-inset ring-white/10',
+  dot: 'bg-white/5 text-muted ring-1 ring-inset ring-white/8',
 };
 
 export function BallChip({ ball, className = 'size-10' }: { ball: Ball; className?: string }) {

@@ -19,7 +19,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-3xl">
       <PageTitle title="Your profile" />
       <div className="space-y-6">
-        <section aria-label="Account" className="flex flex-wrap items-center gap-4 rounded-card border border-line/70 bg-card p-5 shadow-card">
+        <section aria-label="Account" className="flex flex-wrap items-center gap-4 rounded-card glass team-glow! p-6">
           <Avatar name={user.name} className="size-16 text-xl" />
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 font-display text-xl font-semibold">{user.name}<Badge tone={user.role === 'admin' ? 'lime' : 'pitch'}>{user.role === 'admin' ? 'Admin' : 'Fan'}</Badge></p>

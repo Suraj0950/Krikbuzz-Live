@@ -15,9 +15,9 @@ interface PlayerPanelProps {
 
 function PlayerPanel({ teamId, name, role, isActive, figure, figureNote, stats }: PlayerPanelProps) {
   return (
-    <li className="min-w-0 p-4 sm:p-5">
+    <li className={cn('min-w-0 rounded-2xl p-4', isActive ? 'bg-[linear-gradient(150deg,color-mix(in_oklab,var(--team)_34%,transparent),rgb(255_255_255/0.04)_70%)] ring-1 ring-white/12 ring-inset' : 'bg-white/4')}>
       <div className="flex items-center gap-3">
-        <Jersey teamId={teamId} name={name} className="size-13" />
+        <Jersey teamId={teamId} name={name} className="size-15 drop-shadow-lg" />
         <div className="min-w-0">
           <p className="truncate font-display font-semibold">{name}</p>
           <p className={cn('flex items-center gap-1.5 text-sm', isActive ? 'text-lime' : 'text-muted')}>
@@ -25,7 +25,7 @@ function PlayerPanel({ teamId, name, role, isActive, figure, figureNote, stats }
           </p>
         </div>
       </div>
-      <div className="mt-3 flex items-end justify-between gap-3">
+      <div className="mt-4 flex items-end justify-between gap-3">
         <p className="score-type whitespace-nowrap"><span className="text-5xl leading-none font-extrabold">{figure}</span> <span className="text-lg text-muted">{figureNote}</span></p>
         <dl className="flex gap-3.5 text-right">
           {stats.map(([label, value]) => (
@@ -42,7 +42,7 @@ export function CreaseCard({ innings }: { innings: InningsState }) {
   const batters = innings.batting.filter((line) => line.name === innings.striker || line.name === innings.nonStriker);
   const bowler = innings.bowling.find((line) => line.name === innings.bowler);
   return (
-    <ul className="grid divide-y divide-line/60 md:grid-cols-3 md:divide-x md:divide-y-0">
+    <ul className="grid gap-3 md:grid-cols-3">
       {batters.map((line) => (
         <PlayerPanel key={line.name} teamId={innings.battingTeam} name={line.name} isActive={line.name === innings.striker} role={line.name === innings.striker ? 'On strike' : 'Non-striker'}
           figure={line.runs} figureNote={`(${line.balls})`} stats={[['4s', line.fours], ['6s', line.sixes], ['SR', strikeRate(line.runs, line.balls).toFixed(1)]]} />

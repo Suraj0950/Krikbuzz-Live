@@ -1,5 +1,5 @@
 import { getTeam } from '@krikbuzz/shared';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 
 const INK = '#080d18';
@@ -44,11 +44,13 @@ const EMBLEMS: Record<string, (accent: string) => ReactNode> = {
 /** The team's shield. Decorative: its name is always written beside it. */
 export function TeamCrest({ teamId, className = 'size-14' }: { teamId: string; className?: string }) {
   const { color, accent } = getTeam(teamId);
+  const sheen = useId().replace(/\W/g, '');
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={cn('shrink-0', className)}>
+      <defs><linearGradient id={sheen} x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.5" /><stop offset="0.45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#080d18" stopOpacity="0.3" /></linearGradient></defs>
       <path d="M32 1 60 10v23c0 16-12 26-28 30C16 59 4 49 4 33V10Z" fill={accent} />
       <path d="M32 4.5 56.7 12.5V33c0 14-10.7 22.8-24.7 26.5C18 55.8 7.3 47 7.3 33V12.500Z" fill={color} />
-      <path d="M32 4.5 56.7 12.5V33c0 14-10.7 22.8-24.7 26.5Z" fill={INK} opacity="0.14" />
+      <path d="M32 4.5 56.7 12.5V33c0 14-10.7 22.8-24.7 26.5C18 55.8 7.3 47 7.3 33V12.5Z" fill={`url(#${sheen})`} />
       {EMBLEMS[teamId]?.(accent)}
     </svg>
   );

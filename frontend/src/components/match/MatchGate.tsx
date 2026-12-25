@@ -10,6 +10,6 @@ export function MatchGate({ children }: { children: (state: MatchState) => React
   const state = useMatchStore((store) => store.state);
   const loadError = useMatchStore((store) => store.loadError);
   if (state) return children(state);
-  if (loadError) return <div className="rounded-card border border-line/70 bg-card"><ErrorState message={loadError} onRetry={reload} /></div>;
+  if (loadError) return <div className="rounded-card glass"><ErrorState message={loadError} onRetry={reload} /></div>;
   return <div role="status"><span className="sr-only">Loading the live score</span><Skeleton className="h-96 rounded-card" /></div>;
 }

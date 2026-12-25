@@ -37,21 +37,45 @@ const TABS: Record<string, { label: string; Content: ComponentType<TabProps> }> 
   'fan-zone': { label: 'Fan zone', Content: () => <div className="grid gap-6 lg:grid-cols-2"><ChatPanel /><KrikAiPanel /></div> },
 };
 
-export default function MatchPage() {
+function MatchTabs({ current }: { current: string }) {
   const tabBar = useRef<HTMLElement>(null);
+  // On a phone the tabs scroll sideways. Centre the current one without moving the page.
+  useEffect(() => {
+    const bar = tabBar.current;
+    const active = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (bar && active) bar.scrollLeft += active.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - active.offsetWidth) / 2;
+  }, [current]);
+  return (
+    <nav ref={tabBar} aria-label="Match sections" className="sticky top-18 z-30 mx-auto w-fit max-w-full overflow-x-auto rounded-full border border-white/10 bg-night/90 p-1 lg:bg-night/65 lg:backdrop-blur-xl [scrollbar-width:none]">
+      <ul className="flex w-max gap-1">
+        {Object.entries(TABS).map(([key, { label }]) => (
+          <li key={key}>
+            <NavLink to={matchPath(key === 'overview' ? '' : key)} end className={({ isActive }) =>
+              cn('relative isolate block rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors', isActive ? 'text-night' : 'text-ink/75 hover:text-ink')}>
+              {({ isActive }) => (
+                <>
+                  {label}
+                  {isActive && <motion.span layoutId="tab-pill" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-pitch" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                </>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default function MatchPage() {
   const { id, tab = 'overview' } = useParams();
   const { matchId } = useLiveMatch();
   const active = TABS[tab];
   useDocumentTitle(active?.label ?? 'Match centre');
-  // On a phone the tabs scroll sideways; keep the current one in view.
-  useEffect(() => {
-    tabBar.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [tab]);
   if (id !== matchId) return <NotFoundPage />;
   if (!active) return <Navigate to={matchPath()} replace />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h1 className="sr-only">Match centre</h1>
       <MatchGate>
         {(state) => (
@@ -61,25 +85,9 @@ export default function MatchPage() {
                 {state.innings.length > 0 && <ThisOver innings={state.innings.at(-1)!} balls={state.recentBalls} />}
               </LiveScoreHero>
             ) : <CompactScore state={state} />}
-            <nav ref={tabBar} aria-label="Match sections" className="sticky top-16 z-30 -mx-4 overflow-x-auto border-b border-line/70 bg-night/90 px-4 backdrop-blur-lg sm:mx-0 sm:px-0">
-              <ul className="flex w-max gap-1">
-                {Object.entries(TABS).map(([key, { label }]) => (
-                  <li key={key}>
-                    <NavLink to={matchPath(key === 'overview' ? '' : key)} end className={({ isActive }) =>
-                      cn('relative block px-3.5 py-3.5 text-sm font-semibold transition-colors', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
-                      {({ isActive }) => (
-                        <>
-                          {label}
-                          {isActive && <motion.span layoutId="tab-line" aria-hidden className="absolute inset-x-3 bottom-0 h-0.75 rounded-t-full bg-pitch" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                        </>
-                      )}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <MatchTabs current={tab} />
             <Suspense fallback={<LoadingBlock label={`Loading ${active.label.toLowerCase()}`} />}>
-              <active.Content state={state} />
+              <div key={tab} className="animate-rise"><active.Content state={state} /></div>
             </Suspense>
           </>
         )}

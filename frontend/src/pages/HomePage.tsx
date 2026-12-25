@@ -55,7 +55,7 @@ export default function HomePage() {
       </MatchGate>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="space-y-6">
-          {innings && <Card title="At the crease" bodyClassName=""><CreaseCard innings={innings} /></Card>}
+          {innings && <Card title="At the crease" bodyClassName="p-3 sm:p-4"><CreaseCard innings={innings} /></Card>}
           <Card title="Latest commentary" bodyClassName="" action={<SeeAll to={matchPath('commentary')} label="Full commentary" />}><CommentaryFeed limit={9} /></Card>
         </div>
         <div className="space-y-6">

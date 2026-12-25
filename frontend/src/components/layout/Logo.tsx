@@ -13,6 +13,6 @@ export const LogoMark = ({ className = 'size-9' }: { className?: string }) => (
 export const Logo = () => (
   <Link to="/" aria-label="Krikbuzz Live, home" className="flex items-center gap-2.5 rounded-lg">
     <LogoMark />
-    <span className="font-display text-xl font-bold tracking-tight">Krikbuzz <span className="text-lime">Live</span></span>
+    <span className="font-display text-xl font-bold tracking-tight whitespace-nowrap">Krikbuzz <span className="text-lime">Live</span></span>
   </Link>
 );

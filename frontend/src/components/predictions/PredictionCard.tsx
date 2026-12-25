@@ -63,8 +63,8 @@ export function PredictionCard() {
           return (
             <button key={bucket} type="button" role="radio" aria-checked={isSelected} disabled={!isLoggedIn || submitted !== undefined || predict.isPending}
               onClick={() => setChoice({ key, bucket })}
-              className={cn('relative rounded-xl px-2 pt-4 pb-3.5 text-center transition disabled:cursor-not-allowed',
-                isSelected ? 'bg-pitch text-night' : 'bg-raised', !isSelected && 'enabled:hover:-translate-y-0.5 enabled:hover:bg-line', !isSelected && submitted && 'opacity-45')}>
+              className={cn('relative rounded-2xl px-2 pt-4 pb-3.5 text-center transition disabled:cursor-not-allowed',
+                isSelected ? 'bg-linear-to-br from-pitch to-lime text-night shadow-[0_12px_30px_-12px_var(--color-pitch)]' : 'bg-white/6 ring-1 ring-white/8 ring-inset', !isSelected && 'enabled:hover:-translate-y-0.5 enabled:hover:bg-white/12', !isSelected && submitted && 'opacity-45')}>
               {isSelected && <Check className="absolute top-2 right-2 size-4" strokeWidth={3} aria-hidden />}
               <Icon className={cn('mx-auto size-5', !isSelected && 'text-pitch')} aria-hidden />
               <span className="mt-1.5 block score-type text-3xl leading-none font-extrabold">{bucket}</span>
@@ -82,7 +82,7 @@ export function PredictionCard() {
       </div>
 
       {running && innings && (
-        <p className="mt-4 flex items-center gap-2 rounded-xl bg-stand px-4 py-3 text-sm">
+        <p className="mt-4 flex items-center gap-2 rounded-2xl bg-white/6 px-4 py-3 text-sm">
           <Lock className="size-4 shrink-0 text-muted" aria-hidden />
           <span>Over {innings.currentOver.over + 1} is locked. You picked <strong>{running.bucket}</strong>, and it stands at <strong className="tabular-nums">{innings.currentOver.runs}</strong>.</span>
         </p>

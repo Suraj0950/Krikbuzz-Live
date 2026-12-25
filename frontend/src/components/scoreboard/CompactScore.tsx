@@ -1,5 +1,4 @@
 import { formatOvers, getTeam, type MatchState } from '@krikbuzz/shared';
-import type { CSSProperties } from 'react';
 import { LiveBadge } from '@/components/ui/Badge';
 import { TeamCrest } from '@/components/ui/TeamCrest';
 import { useMoment } from '@/hooks/useMoment';
@@ -16,8 +15,8 @@ export function CompactScore({ state }: { state: MatchState }) {
   if (!innings) return null;
   const team = getTeam(innings.battingTeam);
   return (
-    <section aria-label="Live score" className="outfield relative overflow-hidden rounded-card border border-line/70 px-4 py-3.5 shadow-card sm:px-5" style={{ '--team': team.color } as CSSProperties}>
-      <MomentFlash moment={moment} isCompact />
+    <section aria-label="Live score" className="relative overflow-hidden rounded-card glass team-glow! px-4 py-4 sm:px-6">
+      <MomentFlash moment={moment} />
       <ScoreAnnouncer />
       <div className="flex items-center gap-3 sm:gap-4">
         <TeamCrest teamId={team.id} className="size-14" />

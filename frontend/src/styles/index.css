@@ -3,6 +3,10 @@
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/saira/wdth.css';
 
+/* Registered so that a change of innings fades from one team's colour to the other's. */
+@property --team { syntax: '<color>'; inherits: true; initial-value: #00d68f; }
+@property --rival { syntax: '<color>'; inherits: true; initial-value: #5b8def; }
+
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -23,13 +27,17 @@
   --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
   --font-score: 'Saira Variable', 'Space Grotesk Variable', sans-serif;
 
-  --radius-card: 1.125rem;
+  --radius-card: 1.5rem;
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
 
   --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
   @keyframes pulse-ring {
     0% { box-shadow: 0 0 0 0 rgb(182 242 58 / 0.55); }
     100% { box-shadow: 0 0 0 0.55rem rgb(182 242 58 / 0); }
+  }
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(0.75rem); }
   }
   --animate-camera-flash: camera-flash 5s ease-in-out infinite;
   @keyframes camera-flash {
@@ -51,11 +59,6 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    background:
-      radial-gradient(60rem 32rem at 12% -14rem, rgb(0 214 143 / 0.13), transparent 70%),
-      radial-gradient(52rem 30rem at 92% -14rem, rgb(91 141 239 / 0.12), transparent 70%),
-      var(--color-night);
-    background-repeat: no-repeat;
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
   button:not(:disabled), [role='button'] { cursor: pointer; }
@@ -71,12 +74,29 @@
   letter-spacing: -0.01em;
 }
 
-/* Mown outfield lit in the colour of the batting team, which the element sets as --team. */
-@utility outfield {
+/* Frosted glass over the ambient light. */
+@utility glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.03) 55%), rgb(12 19 33 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 24px 60px -30px rgb(0 0 0 / 0.85);
+}
+
+/* Glass lit from one corner in the colour of --team. */
+@utility team-glow {
   background:
-    radial-gradient(34rem 16rem at 0% 0%, color-mix(in oklab, var(--team, var(--color-pitch)) 34%, transparent), transparent 70%),
-    repeating-linear-gradient(100deg, rgb(0 214 143 / 0.06) 0 3.5rem, transparent 3.5rem 7rem),
-    linear-gradient(170deg, #12302f 0%, #111e2e 48%, var(--color-card) 100%);
+    radial-gradient(30rem 15rem at 0% 0%, color-mix(in oklab, var(--team) 46%, transparent), transparent 72%),
+    radial-gradient(26rem 14rem at 100% 110%, color-mix(in oklab, var(--team) 18%, transparent), transparent 70%),
+    rgb(12 19 33 / 0.72);
+  background-origin: border-box;
+}
+
+/* Glass lit in the brand colours, for Krik AI. */
+@utility ai-glow {
+  background:
+    radial-gradient(20rem 13rem at 100% 0%, rgb(182 242 58 / 0.24), transparent 70%),
+    radial-gradient(24rem 16rem at 0% 100%, rgb(0 214 143 / 0.34), transparent 70%),
+    rgb(12 19 33 / 0.66);
+  background-origin: border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

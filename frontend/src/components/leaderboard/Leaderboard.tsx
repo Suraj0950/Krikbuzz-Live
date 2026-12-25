@@ -63,7 +63,7 @@ export function Leaderboard({ limit }: { limit?: number }) {
       {limit === undefined && <Podium entries={leaderboard} />}
       <table className="w-full table-fixed text-sm">
         <caption className="sr-only">Prediction leaderboard</caption>
-        <thead className="bg-stand text-muted">
+        <thead className="border-b border-white/8 text-muted">
           <tr>
             <th scope="col" className="w-14 py-2.5 pl-4 text-left font-medium sm:pl-5">Rank</th>
             <th scope="col" className="px-2 py-2.5 text-left font-medium">Fan</th>
@@ -71,7 +71,7 @@ export function Leaderboard({ limit }: { limit?: number }) {
             <th scope="col" className="w-20 py-2.5 pr-4 pl-2 text-right font-medium sm:pr-5">Points</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/50">
+        <tbody className="divide-y divide-white/6">
           {shown.map((entry) => <Row key={entry.userId} entry={entry} isMe={entry.userId === me?.userId} />)}
           {isMeHidden && <Row entry={me} isMe />}
         </tbody>

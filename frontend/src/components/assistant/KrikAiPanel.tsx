@@ -19,7 +19,7 @@ function Turn({ turn, onRetry }: { turn: AssistantTurn; onRetry: () => void }) {
   return (
     <li className="space-y-3">
       <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-pitch px-4 py-2.5 text-[0.9375rem] font-medium wrap-anywhere text-night">{turn.question}</p>
-      <div className={cn('w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-raised px-4 py-3 text-[0.9375rem] leading-relaxed', turn.status === 'failed' && 'ring-1 ring-danger/60')}>
+      <div className={cn('w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-white/8 px-4 py-3 text-[0.9375rem] leading-relaxed', turn.status === 'failed' && 'ring-1 ring-danger/60')}>
         {turn.status === 'thinking' ? <TypingIndicator /> : <p>{turn.text}</p>}
         {turn.isGrounded && <p className="mt-2 flex items-center gap-1.5 text-xs text-muted"><BadgeCheck className="size-3.5 text-pitch" aria-hidden />Checked against the ball-by-ball record</p>}
         {turn.status === 'failed' && <button type="button" onClick={onRetry} className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-danger"><CircleAlert className="size-4" aria-hidden />Ask again</button>}
@@ -56,19 +56,19 @@ export function KrikAiPanel({ className }: { className?: string }) {
           </div>
         ) : <ul className="space-y-6">{turns.map((turn) => <Turn key={turn.id} turn={turn} onRetry={() => submit(turn.question)} />)}</ul>}
       </div>
-      <div className="border-t border-line/60 bg-stand p-3 sm:p-4">
+      <div className="border-t border-white/8 p-3 sm:p-4">
         <ul aria-label="Suggested questions" className={cn('mb-3 flex gap-2', turns.length === 0 ? 'flex-wrap' : 'overflow-x-auto pb-1')}>
           {SUGGESTIONS.map((suggestion) => (
             <li key={suggestion} className="shrink-0">
               <button type="button" disabled={isThinking} onClick={() => submit(suggestion)}
-                className="rounded-full border border-line bg-raised px-3.5 py-2 text-sm transition-colors hover:border-pitch disabled:opacity-50">{suggestion}</button>
+                className="rounded-full border border-white/12 bg-white/6 px-3.5 py-2 text-sm transition-colors hover:border-pitch disabled:opacity-50">{suggestion}</button>
             </li>
           ))}
         </ul>
         <form className="flex gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); submit(question); }}>
           <input value={question} maxLength={QUESTION_MAX_LENGTH} autoComplete="off" enterKeyHint="send" aria-label="Your question" placeholder="Ask about the match"
             onChange={(event) => setQuestion(event.target.value)}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-night/60 px-4 text-base placeholder:text-muted/70" />
+            className="h-11 min-w-0 flex-1 rounded-full border border-white/12 bg-night/50 px-4 text-base placeholder:text-muted/70" />
           <Button type="submit" size="icon" aria-label="Ask question" disabled={question.trim().length < 2 || isThinking}><SendHorizontal className="size-5" aria-hidden /></Button>
         </form>
       </div>

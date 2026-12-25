@@ -22,7 +22,7 @@ export default function MatchOverview({ state }: { state: MatchState }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0 space-y-6">
-        <Card title="At the crease" bodyClassName=""><CreaseCard innings={innings} /></Card>
+        <Card title="At the crease" bodyClassName="p-3 sm:p-4"><CreaseCard innings={innings} /></Card>
         {state.innings.length === 2 && <FirstInningsSummary fixture={state.fixture} />}
         <Card title="Run progression"><RunWormChart innings={state.innings} /></Card>
         <Card title={`Runs per over, ${getTeam(innings.battingTeam).name}`}><RunsPerOverChart innings={innings} /></Card>

@@ -32,7 +32,7 @@ export function ThisOver({ innings, balls }: { innings: InningsState; balls: Bal
       <ol className="flex min-h-10 flex-wrap gap-2">
         {bowled.map((ball) => <motion.li key={ball.seq} {...enter}><BallChip ball={ball} /></motion.li>)}
         {Array.from({ length: remaining }, (_, index) => (
-          <li key={`slot-${index}`} aria-hidden className="size-10 rounded-full border-2 border-dashed border-line" />
+          <li key={`slot-${index}`} aria-hidden className="size-10 rounded-full border-2 border-dashed border-white/15" />
         ))}
       </ol>
     </div>

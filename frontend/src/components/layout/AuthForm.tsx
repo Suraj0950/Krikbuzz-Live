@@ -71,7 +71,7 @@ export function AuthForm<Schema extends z.ZodType>({ title, subtitle, submitLabe
       <div className="mx-auto w-full max-w-md lg:order-last">
       <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
       <p className="mt-2 text-ink/80">{subtitle}</p>
-      <form noValidate onSubmit={(event) => void submit(event)} className="mt-7 space-y-5 rounded-card border border-line/70 bg-card/90 p-5 shadow-card backdrop-blur-xl sm:p-7">
+      <form noValidate onSubmit={(event) => void submit(event)} className="mt-7 space-y-5 rounded-card glass p-5 max-lg:bg-stand/88 lg:backdrop-blur-xl sm:p-7">
         {formError && <p role="alert" className="rounded-xl bg-danger/12 px-4 py-3 text-sm text-danger">{formError}</p>}
         {fields.map(({ name, label, type, autoComplete, hint }) => (
           <TextField key={name} name={name} label={label} hint={hint} error={errors[name]} autoComplete={autoComplete} required

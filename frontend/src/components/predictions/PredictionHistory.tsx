@@ -10,7 +10,7 @@ import { errorMessage } from '@/services/api';
 export function PredictionStatsGrid({ stats }: { stats: PredictionStats }) {
   const items = [['Points', stats.points], ['Exact', stats.correct], ['Close', stats.adjacent], ['Accuracy', `${stats.accuracy}%`]] as const;
   return (
-    <dl className="grid grid-cols-4 gap-2 rounded-xl bg-stand px-2 py-4 text-center">
+    <dl className="grid grid-cols-4 gap-2 rounded-2xl bg-white/6 px-2 py-4 text-center">
       {items.map(([label, value]) => (
         <div key={label} className="flex flex-col-reverse">
           <dt className="text-xs text-muted sm:text-sm">{label}</dt>

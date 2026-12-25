@@ -28,7 +28,7 @@ export function ChatComposer() {
 
   if (!isLoggedIn) {
     return (
-      <div className="flex items-center justify-between gap-3 border-t border-line/60 bg-stand p-4">
+      <div className="flex items-center justify-between gap-3 border-t border-white/8 p-4">
         <p className="text-sm text-muted">Log in to join the chat.</p>
         <Link to="/login" state={{ from: location.pathname }} className={buttonStyles('primary', 'sm')}>Log in</Link>
       </div>
@@ -51,7 +51,7 @@ export function ChatComposer() {
   const remaining = CHAT_MAX_LENGTH - text.length;
 
   return (
-    <form onSubmit={submit} className="border-t border-line/60 bg-stand p-3 sm:p-4">
+    <form onSubmit={submit} className="border-t border-white/8 p-3 sm:p-4">
       <p role="alert" className={cn('flex items-center gap-2 text-sm', notice && 'mb-2.5', isBlocked ? 'text-danger' : 'text-lime')}>
         {notice && <><Icon className="size-4 shrink-0" aria-hidden />{notice}</>}
       </p>
@@ -59,7 +59,7 @@ export function ChatComposer() {
         <input
           value={text} maxLength={CHAT_MAX_LENGTH} autoComplete="off" enterKeyHint="send" aria-label="Your message" placeholder="Say something to the crowd"
           onChange={(event) => { setText(event.target.value); if (send.error) send.reset(); }}
-          className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-night/60 px-4 text-base placeholder:text-muted/70"
+          className="h-11 min-w-0 flex-1 rounded-full border border-white/12 bg-night/50 px-4 text-base placeholder:text-muted/70"
         />
         <Button type="submit" size="icon" aria-label="Send message" isLoading={send.isPending} disabled={!text.trim() || cooldown > 0}>
           {!send.isPending && <SendHorizontal className="size-5" aria-hidden />}
