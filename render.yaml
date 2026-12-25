@@ -1,0 +1,20 @@
+# Render blueprint for the backend. MongoDB Atlas and a TCP Redis are provisioned separately.
+services:
+  - type: web
+    name: krikbuzz-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    # Free instances sleep when idle, which would stop the match.
+    plan: starter
+    healthCheckPath: /api/ready
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: MONGODB_URI, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: AI_PROVIDER, value: none }
+      - { key: AI_API_KEY, sync: false }

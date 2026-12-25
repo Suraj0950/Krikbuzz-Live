@@ -1,0 +1,97 @@
+# Self-hosted production topology: every role is a separate, independently scalable service.
+#   docker compose --env-file .env -f docker-compose.prod.yml up -d --build
+# Put a TLS terminator (Caddy, Traefik, a cloud load balancer) in front of the published port.
+name: krikbuzz-prod
+
+x-backend: &backend
+  build: { context: ., dockerfile: backend/Dockerfile }
+  image: krikbuzz-backend
+  restart: unless-stopped
+  stop_grace_period: 20s
+  depends_on:
+    mongodb: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+x-environment: &environment
+  NODE_ENV: production
+  MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/krikbuzz}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to at least 32 random characters}
+  FRONTEND_URL: ${FRONTEND_URL:?set FRONTEND_URL to the public site origin}
+  # Nginx, plus the TLS terminator when there is one: set to 2 in that case.
+  TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  AI_PROVIDER: ${AI_PROVIDER:-none}
+  AI_API_KEY: ${AI_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-}
+  AI_MAX_REQUESTS_PER_MINUTE: ${AI_MAX_REQUESTS_PER_MINUTE:-30}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+
+services:
+  mongodb:
+    image: mongo:7
+    volumes: ["mongo-data:/data/db"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./infrastructure/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    <<: *backend
+    environment: { <<: *environment, SERVICES: api }
+    deploy: { replicas: 2 }
+
+  realtime:
+    <<: *backend
+    environment: { <<: *environment, SERVICES: ws }
+    deploy: { replicas: 2 }
+
+  # Two replicas: one leads, the other takes over within seconds if it fails.
+  simulator:
+    <<: *backend
+    environment: { <<: *environment, SERVICES: simulator }
+    deploy: { replicas: 2 }
+
+  worker:
+    <<: *backend
+    environment: { <<: *environment, SERVICES: worker }
+
+  frontend:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    image: krikbuzz-frontend
+    environment: { API_UPSTREAM: "api:4000", WS_UPSTREAM: "realtime:4000" }
+    ports: ["${HTTP_PORT:-8080}:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+      realtime: { condition: service_healthy }
+    restart: unless-stopped
+
+  loadtest:
+    image: grafana/k6:latest
+    profiles: [loadtest]
+    command: ["run", "--quiet", "/scripts/load-test.js"]
+    environment: { BASE_URL: "http://frontend:8080" }
+    volumes: ["./scripts:/scripts:ro"]
+
+volumes:
+  mongo-data:
+  redis-data:
