@@ -4,7 +4,7 @@ import { PageTitle } from '@/components/layout/PageTitle';
 export default function KrikAiPage() {
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle title="Ask the match">Scores, players, partnerships and the chase, answered from what has actually been bowled.</PageTitle>
+      <PageTitle title="Ask the match">Scores, players, tactics and the chase, with the live scorecard in hand.</PageTitle>
       <KrikAiPanel />
     </div>
   );

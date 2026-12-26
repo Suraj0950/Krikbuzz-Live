@@ -53,7 +53,8 @@ Put a TLS proxy in front of port 8080 and set `TRUST_PROXY_HOPS=2`. Scale a role
 | `TRUST_PROXY_HOPS` | Check | Number of proxies that append to `X-Forwarded-For` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | No | Creates the admin account |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | No | Without them, built-in fallbacks are used |
-| `AI_MAX_REQUESTS_PER_MINUTE` | No | Keep below your provider's quota. The match alone bowls 24 balls a minute |
+| `AI_SCOPE` | No | `all` by default. `questions` leaves out commentary, summaries and moderation, which costs far less |
+| `AI_MAX_REQUESTS_PER_MINUTE` | No | Keep below your provider's quota. The match alone bowls 24 balls a minute and may use 80% of this, so 30 is the least that covers every ball |
 | `VAPID_*` | No | Wicket notifications |
 | `METRICS_TOKEN` | No | Enables `/metrics` |
 

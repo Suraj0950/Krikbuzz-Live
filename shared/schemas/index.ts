@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CHAT_MAX_LENGTH, OVERS_PER_INNINGS, PREDICTION_BUCKETS, QUESTION_MAX_LENGTH } from '../constants/index';
+import { ASK_HISTORY, CHAT_MAX_LENGTH, OVERS_PER_INNINGS, PREDICTION_BUCKETS, QUESTION_MAX_LENGTH } from '../constants/index';
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address'));
 
@@ -45,6 +45,14 @@ export const askSchema = z.object({
     .max(QUESTION_MAX_LENGTH, `Question must be at most ${QUESTION_MAX_LENGTH} characters`),
 });
 
+export const askChatSchema = askSchema.extend({
+  /** Earlier turns, oldest first, so that follow-up questions make sense. */
+  history: z
+    .array(z.object({ question: z.string().min(1).max(QUESTION_MAX_LENGTH), answer: z.string().min(1).max(ASK_HISTORY.answerLength) }))
+    .max(ASK_HISTORY.turns)
+    .default([]),
+});
+
 export const SIMULATED_OUTCOMES = ['random', 'dot', 'single', 'four', 'six', 'wicket', 'wide', 'noball'] as const;
 
 export const simulateSchema = z
@@ -59,5 +67,6 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type PredictionInput = z.infer<typeof predictionSchema>;
 export type ChatInput = z.infer<typeof chatSchema>;
 export type AskInput = z.infer<typeof askSchema>;
+export type AskChatInput = z.infer<typeof askChatSchema>;
 export type SimulateInput = z.infer<typeof simulateSchema>;
 export type SimulatedOutcome = (typeof SIMULATED_OUTCOMES)[number];

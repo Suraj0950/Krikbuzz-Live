@@ -1,6 +1,6 @@
 import type {
-  ApiErrorBody, Ball, ChatMessage, CommentaryItem, FixtureHistoryItem, InningsRecord, LeaderboardEntry,
-  LoginInput, MatchSummary, Prediction, PredictionInput, PredictionStats, PublicUser, SignupInput, SimulateInput, TextSource,
+  ApiErrorBody, AskChatInput, AskEvent, Ball, ChatMessage, CommentaryItem, FixtureHistoryItem, InningsRecord, LeaderboardEntry,
+  LoginInput, MatchSummary, Prediction, PredictionInput, PredictionStats, PublicUser, SignupInput, SimulateInput,
 } from '@krikbuzz/shared';
 import { API_BASE } from '@/constants/config';
 import { useAuthStore } from '@/store/authStore';
@@ -81,8 +81,21 @@ export const api = {
 
   chat: (id: string) => json<{ messages: ChatMessage[] }>(match(id, '/chat?limit=50')),
   sendChat: (id: string, text: string) => json<{ message: ChatMessage }>(match(id, '/chat'), { method: 'POST', body: { text } }),
-  ask: (id: string, question: string) =>
-    json<{ answer: string; grounded: boolean; source: TextSource }>(match(id, '/ask'), { method: 'POST', body: { question } }),
+  /** Yields each event of Krik AI's reply as the server sends it. */
+  async *askStream(id: string, body: AskChatInput): AsyncGenerator<AskEvent> {
+    const response = await send(match(id, '/ask/stream'), { method: 'POST', body });
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split('\n\n');
+      buffer = events.pop()!;
+      for (const event of events) yield JSON.parse(event.slice('data: '.length)) as AskEvent;
+    }
+  },
 
   pushKey: () => json<{ publicKey: string | null }>('/push/key'),
   pushSubscribe: (subscription: PushSubscriptionJSON) => send('/push/subscriptions', { method: 'POST', body: subscription }),

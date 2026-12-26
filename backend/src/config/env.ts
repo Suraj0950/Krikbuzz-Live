@@ -41,12 +41,14 @@ const envSchema = z.object({
 
   BALL_INTERVAL_MS: z.coerce.number().int().min(20).max(3000).default(2500),
 
-  AI_PROVIDER: z.enum(['none', 'gemini', 'groq', 'openrouter']).or(z.literal('').transform(() => 'none' as const)).default('none'),
+  AI_PROVIDER: z.enum(['none', 'claude', 'gemini', 'groq', 'openrouter']).or(z.literal('').transform(() => 'none' as const)).default('none'),
   AI_API_KEY: optionalText,
   AI_MODEL: optionalText,
   AI_BASE_URL: optionalText,
+  /** Commentary runs on every ball, all day. `questions` keeps AI to what fans ask, which costs far less. */
+  AI_SCOPE: z.enum(['questions', 'all']).or(z.literal('').transform(() => 'all' as const)).default('all'),
   AI_TIMEOUT_MS: z.coerce.number().int().min(100).default(4000),
-  AI_MAX_REQUESTS_PER_MINUTE: z.coerce.number().int().min(1).default(30),
+  AI_MAX_REQUESTS_PER_MINUTE: z.coerce.number().int().min(1).default(60),
 
   VAPID_PUBLIC_KEY: optionalText,
   VAPID_PRIVATE_KEY: optionalText,

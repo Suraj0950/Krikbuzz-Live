@@ -1,4 +1,4 @@
-import { askSchema, chatSchema, predictionSchema } from '@krikbuzz/shared';
+import { askChatSchema, askSchema, chatSchema, predictionSchema } from '@krikbuzz/shared';
 import type { RequestHandler } from 'express';
 import { currentUser, maybeUser } from '../middlewares/auth.middleware';
 import type { AskService } from '../services/ask.service';
@@ -55,5 +55,16 @@ export function createFanController({ predictions, leaderboard, chat, ask }: Fan
     response.json(await ask.ask(matchIdOf(request), question));
   };
 
-  return { predict, myPredictions, standings, postMessage, messages, askTheMatch };
+  /** Server-sent events, one `AskEvent` each, so that the fan can see Krik AI at work. */
+  const chatAboutMatch: RequestHandler = async (request, response) => {
+    const left = new AbortController();
+    response.on('close', () => left.abort());
+    const events = await ask.converse(matchIdOf(request), parse(askChatSchema, request.body), left.signal);
+    // Nginx would otherwise hold every event back until the last.
+    response.set({ 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
+    for await (const event of events) response.write(`data: ${JSON.stringify(event)}\n\n`);
+    response.end();
+  };
+
+  return { predict, myPredictions, standings, postMessage, messages, askTheMatch, chatAboutMatch };
 }

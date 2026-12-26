@@ -75,7 +75,11 @@ export async function startApplication(env: Env, logger: Logger, overrides: Over
     limiter,
     metrics,
     logger,
-    { timeoutMs: env.AI_TIMEOUT_MS, maxRequestsPerMinute: env.AI_MAX_REQUESTS_PER_MINUTE },
+    {
+      timeoutMs: env.AI_TIMEOUT_MS,
+      maxRequestsPerMinute: env.AI_MAX_REQUESTS_PER_MINUTE,
+      questionsOnly: env.AI_SCOPE === 'questions',
+    },
   );
 
   const auth = new AuthService(env);

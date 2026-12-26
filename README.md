@@ -28,7 +28,7 @@ ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=choose-a-password docker compose up
 - **Reliable delivery.** Reconnecting fans receive exactly what they missed, with no gaps, repeats or reordering, on any server instance.
 - **Predictions and leaderboard.** Call the next over as 0-5, 6-10 or 11+. Exact earns 10 points, close earns 3.
 - **Fan chat.** Live rooms with distributed rate limiting and two-stage moderation.
-- **Krik AI.** Answers come from stored deliveries. The language model can phrase an answer but cannot introduce a number or name.
+- **Krik AI.** Logged-in fans ask about the match in their own words. With an AI key it is a conversation based on the live scorecard, and every figure is checked before it is shown; without one, answers are computed from stored deliveries.
 - **Ball commentary.** Written in the background, so it never delays a score.
 - **Also included.** Innings highlights, run charts, results archive, wicket notifications, offline scorecard, installable app, keyboard and screen reader support.
 
@@ -43,7 +43,7 @@ ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=choose-a-password docker compose up
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, React Router, TanStack Query, Zustand, Recharts |
 | Backend | Node.js, Express 5, `ws`, Mongoose, BullMQ, Zod, JWT, bcrypt |
 | Data | MongoDB, Redis (Pub/Sub, queue, rate limits, leader lock) |
-| AI | Gemini, Groq or OpenRouter, all optional |
+| AI | Claude, Gemini, Groq or OpenRouter, all optional |
 | Quality | Vitest, Supertest, Playwright, k6, ESLint, GitHub Actions |
 
 ## How it works
@@ -91,9 +91,15 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then restart or run `npm run s
 The app is complete without an AI key: commentary uses templates, questions get computed answers, and chat uses local moderation rules. To enable a provider:
 
 ```bash
-AI_PROVIDER=groq        # or gemini, openrouter
+AI_PROVIDER=claude      # or gemini, groq, openrouter
 AI_API_KEY=your-key
 ```
+
+Krik AI then holds a real conversation: it reads the live scorecard with every question. An answer with a figure that is not on the scorecard is replaced by the computed answer or a refusal.
+
+Claude keys come from [platform.claude.com](https://platform.claude.com) and are billed there, separately from a Claude Pro plan. `AI_MODEL` chooses Krik AI's model; commentary, summaries and moderation always use Claude Haiku, the cheapest.
+
+Commentary runs on every ball, about 34,000 requests a day, which is far beyond most free tiers. `AI_SCOPE=questions` keeps AI to what fans ask.
 
 Set `AI_MAX_REQUESTS_PER_MINUTE` below your quota. Balls over the budget use templates.
 

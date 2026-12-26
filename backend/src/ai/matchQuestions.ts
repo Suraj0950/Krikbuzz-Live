@@ -117,7 +117,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'runs_required',
-    pattern: /\b(?:runs?|how (?:many|much)).*\b(?:requir|need|to win|remaining|left)|\bneed(?:ed|s)?\b.*\b(?:runs?|win)\b|\btarget\b|\bchasing\b|\bequation\b/i,
+    pattern: /\b(?:runs?|how (?:many|much)(?! (?:overs?|balls?|wickets?)\b)).*\b(?:requir|need|to win|remaining|left)|\bneed(?:ed|s)?\b.*\b(?:runs?|win)\b|\btarget\b|\bchasing\b|\bequation\b/i,
     answer: ({ innings }) => {
       const chase = getChase(innings);
       if (!chase) return `${team(innings.battingTeam)} are batting first, so no target has been set yet. ${scoreOf(innings)}.`;
@@ -151,6 +151,17 @@ const INTENTS: Intent[] = [
       return over
         ? `Over ${over.over + 1}, bowled by ${over.bowler}, went for ${plural(over.runs, 'run')} with ${plural(over.wickets, 'wicket')}.`
         : 'The first over of this innings is still in progress.';
+    },
+  },
+  {
+    id: 'most_expensive_over',
+    pattern: /\b(?:expensive|costl(?:y|iest)|biggest|highest[- ]scoring|most runs)\b.*\bover\b|\bover\b.*\b(?:expensive|costl(?:y|iest)|biggest|most runs)\b/i,
+    answer: ({ state }) => {
+      const overs = state.innings.flatMap((innings) => innings.overs.map((over) => ({ ...over, battingTeam: innings.battingTeam })));
+      const best = leaders(overs, (a, b) => b.runs - a.runs);
+      if (!best[0]) return 'No over has been completed in this match yet.';
+      const text = best.map(({ over, bowler, battingTeam }) => `over ${over + 1} of ${team(battingTeam)}'s innings, bowled by ${bowler}`).join('; ');
+      return `The most expensive ${best.length === 1 ? 'over' : 'overs'} so far, for ${plural(best[0].runs, 'run')}${best.length === 1 ? '' : ' each'}: ${text}.`;
     },
   },
   {
@@ -278,7 +289,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'overs',
-    pattern: /\bovers?\b|\bballs? (?:left|remaining)\b/i,
+    pattern: /\bovers?\b|\bballs?\b.*\b(?:left|remaining)\b/i,
     answer: ({ innings }) =>
       `${formatOvers(innings.legalBalls)} overs have been bowled in this innings, leaving ${plural(BALLS_PER_INNINGS - innings.legalBalls, 'legal ball')}.`,
   },
@@ -315,8 +326,10 @@ const INTENTS: Intent[] = [
 ];
 
 /** Topics this system holds no data about, even if the wording resembles a known question. */
-const OUT_OF_SCOPE =
-  /\b(?:19|20)\d\d\b|\b(?:ipl|world cup|test match|odi|career|all[- ]time|ever|season|tournament|yesterday|tomorrow|weather|pitch report|age|salary|net worth|married|height)\b|\b(?:will|going to|gonna|predict|chances?|probability|likely)\b/i;
+const NO_DATA =
+  /\b(?:19|20)\d\d\b|\b(?:ipl|world cup|test match|odi|career|all[- ]time|ever|season|tournament|yesterday|tomorrow|weather|pitch report|age|salary|net worth|married|height)\b/i;
+/** No stored fact answers these, though Krik AI may give a view in conversation. */
+const FORECAST = /\b(?:will|going to|gonna|predict|chances?|probability|likely)\b/i;
 
 export const INTENT_IDS = INTENTS.map((intent) => intent.id).filter((id) => id !== 'player');
 
@@ -325,7 +338,8 @@ export interface ResolvedAnswer {
   answer: string;
 }
 
-export const isOutOfScope = (question: string): boolean => OUT_OF_SCOPE.test(question);
+export const hasNoData = (question: string): boolean => NO_DATA.test(question);
+export const isOutOfScope = (question: string): boolean => hasNoData(question) || FORECAST.test(question);
 
 /** Classifies by rules (or uses `forcedIntent`) and computes the answer from verified data. */
 export function resolveQuestion(question: string, data: VerifiedMatchData, forcedIntent?: string): ResolvedAnswer | null {

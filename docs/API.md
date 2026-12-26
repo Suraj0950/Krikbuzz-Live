@@ -45,6 +45,7 @@ Errors always have this shape:
 | `GET /matches/:id/chat` | Public | Recent messages |
 | `POST /matches/:id/chat` | Fan | Send a message |
 | `POST /matches/:id/ask` | Public | Ask the Match |
+| `POST /matches/:id/ask/stream` | Fan | Krik AI conversation |
 | `POST /matches/:id/simulate` | Admin | Bowl deliveries now |
 | `GET /push/key` | Public | VAPID public key, or null when disabled |
 | `POST`, `DELETE /push/subscriptions` | Fan | Manage wicket alerts |
@@ -179,6 +180,26 @@ The sixth accepted message within 10 seconds returns 429.
 ```
 
 When stored data cannot answer, `grounded` is false and `answer` is `I don't have enough verified match data to answer that yet.`
+
+### Krik AI conversation
+
+`POST /matches/demo/ask/stream` takes a question and up to 3 earlier turns, oldest first, each answer cut to 600 characters:
+
+```json
+{ "question": "And who is second?", "history": [{ "question": "Who is the top scorer?", "answer": "Sanjay Murugan with 74." }] }
+```
+
+It answers with server-sent events:
+
+```
+data: {"type":"thinking"}
+
+data: {"type":"text","text":"Nitin Gowda is next with 45."}
+
+data: {"type":"done","source":"ai","grounded":true,"isAiDown":false}
+```
+
+`source` is `ai` for a reply whose figures were checked against the scorecard, and `template` for a computed answer or a refusal. `grounded` is false only for a refusal. `isAiDown` says that a configured provider failed.
 
 ### Simulate
 

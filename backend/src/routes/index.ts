@@ -60,6 +60,8 @@ export function createApiRouter({ env, limiter, guard, auth, match, fan, push, h
   matchRouter.get('/chat', match.requireMatch, fan.messages);
   matchRouter.post('/chat', guard.requireAuth, match.requireMatch, fan.postMessage);
   matchRouter.post('/ask', guard.optionalAuth, askLimit, match.requireMatch, fan.askTheMatch);
+  // A conversation sends the whole scorecard to the AI provider, which is too costly to offer to visitors.
+  matchRouter.post('/ask/stream', guard.requireAuth, askLimit, match.requireMatch, fan.chatAboutMatch);
   router.use('/matches/:id', matchRouter);
 
   return router;

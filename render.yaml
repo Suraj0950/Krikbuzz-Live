@@ -27,6 +27,6 @@ services:
       - { key: FRONTEND_URL, sync: false }
       - { key: ADMIN_EMAIL, sync: false }
       - { key: ADMIN_PASSWORD, sync: false }
-      # none, gemini, groq or openrouter
+      # none, claude, gemini, groq or openrouter
       - { key: AI_PROVIDER, sync: false }
       - { key: AI_API_KEY, sync: false }

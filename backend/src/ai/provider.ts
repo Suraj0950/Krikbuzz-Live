@@ -1,4 +1,5 @@
 import type { Env } from '../config/env';
+import { createClaudeProvider } from './claudeProvider';
 import { createGeminiProvider } from './geminiProvider';
 import { createOpenAiCompatibleProvider } from './openAiCompatibleProvider';
 
@@ -11,10 +12,18 @@ export interface LlmRequest {
   json?: boolean;
 }
 
+/** A conversation, oldest message first and ending with the fan's question. */
+export interface LlmConversation {
+  system: string;
+  messages: { role: 'user' | 'assistant'; content: string }[];
+}
+
 export interface LlmProvider {
   readonly name: string;
   readonly model: string;
   complete(request: LlmRequest, signal: AbortSignal): Promise<string>;
+  /** Providers without it get the conversation as one `complete` request. */
+  converse?(conversation: LlmConversation, signal: AbortSignal): Promise<string>;
 }
 
 /** Includes headroom for models that spend output tokens on internal reasoning. */
@@ -36,6 +45,8 @@ export function createProvider(env: Env): LlmProvider | null {
   const { AI_PROVIDER: provider, AI_API_KEY: apiKey, AI_MODEL: model, AI_BASE_URL: baseUrl } = env;
   if (provider === 'none' || !apiKey) return null;
   switch (provider) {
+    case 'claude':
+      return createClaudeProvider({ apiKey, model: model ?? 'claude-opus-5-6', baseUrl });
     case 'gemini':
       return createGeminiProvider({
         apiKey,

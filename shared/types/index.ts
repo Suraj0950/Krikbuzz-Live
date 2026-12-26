@@ -206,6 +206,16 @@ export interface ChatMessage {
 
 export type TextSource = 'ai' | 'template';
 
+/** What `POST /matches/:id/ask/stream` sends, in order: thinking, text, done. */
+export type AskEvent =
+  | { type: 'thinking' }
+  | { type: 'text'; text: string }
+  /**
+   * `grounded`: the answer rests on the scorecard, either computed from it or checked against it.
+   * `isAiDown`: an AI provider is configured but could not answer, so the scorecard did.
+   */
+  | { type: 'done'; source: TextSource; grounded: boolean; isAiDown: boolean };
+
 export interface CommentaryLine {
   seq: number;
   text: string;

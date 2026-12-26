@@ -1,11 +1,12 @@
-import { UNKNOWN_ANSWER, applyBalls, createMatchState, type Ball, type MatchSummary } from '@krikbuzz/shared';
+import { UNKNOWN_ANSWER, applyBalls, createMatchState, type AskEvent, type Ball, type MatchSummary } from '@krikbuzz/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { LlmConversation } from '../../src/ai/provider';
 import type { Application } from '../../src/application';
 import { BallModel } from '../../src/models/ball.model';
 import { CommentaryModel } from '../../src/models/commentary.model';
 import { MatchModel } from '../../src/models/match.model';
 import { matchRepository } from '../../src/repositories/match.repository';
-import { api, bowlMany, useTestEnvironment } from '../helpers/testApp';
+import { api, bowlMany, signUp, useTestEnvironment } from '../helpers/testApp';
 import { range, until } from '../helpers/wsClient';
 
 const environment = useTestEnvironment();
@@ -116,7 +117,17 @@ describe('history and commentary', () => {
 });
 
 describe('Ask the Match', () => {
-  const ask = async (question: unknown) => api(app).post('/api/matches/demo/ask').send({ question });
+  let auth: { Authorization: string };
+  beforeAll(async () => {
+    ({ auth } = await signUp(app));
+  });
+  const ask = async (question: unknown) => api(app).post('/api/matches/demo/ask').set(auth).send({ question });
+
+  it('answers visitors, but holds conversations only with logged-in fans', async () => {
+    const asVisitor = (path: string) => api(app).post(`/api/matches/demo/${path}`).send({ question: 'What is the score?' });
+    expect((await asVisitor('ask')).body).toMatchObject({ grounded: true });
+    expect((await asVisitor('ask/stream')).status).toBe(401);
+  });
 
   it('answers from the stored deliveries', async () => {
     const { state } = await getMatch();
@@ -139,11 +150,64 @@ describe('Ask the Match', () => {
     for (const question of ['', undefined, 'x'.repeat(301), 5]) expect((await ask(question)).status).toBe(400);
   });
 
+  describe('as a conversation', () => {
+    const converse = async (target: typeof app, body: object) => {
+      const response = await api(target).post('/api/matches/demo/ask/stream').set(auth).send(body);
+      const events = response.text.split('\n\n').filter(Boolean).map((line) => JSON.parse(line.slice('data: '.length)) as AskEvent);
+      return { response, events };
+    };
+
+    it('computes the answer when there is no AI', async () => {
+      const { response, events } = await converse(app, { question: 'What is the score?' });
+      expect(response.headers['content-type']).toContain('text/event-stream');
+      expect(events.map((event) => event.type)).toEqual(['thinking', 'text', 'done']);
+      expect(events.at(-1)).toEqual({ type: 'done', source: 'template', grounded: true, isAiDown: false });
+    });
+
+    it('shows the AI reply only when its figures are on the scorecard', async () => {
+      const seen: LlmConversation[] = [];
+      let reply = 'Mumbai look good.';
+      const aiProvider = {
+        name: 'fake', model: 'fake', complete: () => Promise.resolve(''),
+        converse: (conversation: LlmConversation) => {
+          seen.push(conversation);
+          return Promise.resolve(reply);
+        },
+      };
+      const withAi = await environment.start({}, { aiProvider });
+      const { state } = await getMatch();
+      reply = `${state.innings[0]!.batting[0]!.name} has looked good.`;
+      const { events } = await converse(withAi, { question: 'Why?', history: [{ question: 'Who will win?', answer: 'Hard to say.' }] });
+      expect(events.slice(1)).toEqual([{ type: 'text', text: reply }, { type: 'done', source: 'ai', grounded: true, isAiDown: false }]);
+      expect(seen[0]!.messages.map(({ content }) => content)).toEqual(['Who will win?', 'Hard to say.', 'Why?']);
+      expect(seen[0]!.system).toContain(state.innings[0]!.batting[0]!.name);
+
+      reply = 'The top scorer has 9999 runs!';
+      const computed = await converse(withAi, { question: 'Who is the top scorer?' });
+      expect(computed.response.text).not.toContain('9999');
+      expect(computed.events.at(-1)).toEqual({ type: 'done', source: 'template', grounded: true, isAiDown: false });
+      expect((await converse(withAi, { question: 'Tell me a story' })).events[1]).toEqual({ type: 'text', text: UNKNOWN_ANSWER });
+
+      const calls = seen.length;
+      expect((await converse(withAi, { question: 'What is the weather like?' })).events[1]).toEqual({ type: 'text', text: UNKNOWN_ANSWER });
+      expect(seen).toHaveLength(calls);
+      await environment.stop(withAi);
+    });
+
+    it('says when the AI is down, and rejects an oversized history', async () => {
+      const withAi = await environment.start({}, { aiProvider: { name: 'fake', model: 'fake', complete: () => Promise.reject(new Error('down')) } });
+      expect((await converse(withAi, { question: 'What is the score?' })).events.at(-1)).toMatchObject({ source: 'template', isAiDown: true });
+      await environment.stop(withAi);
+      const history = Array(4).fill({ question: 'a', answer: 'b' }) as unknown[];
+      expect((await api(app).post('/api/matches/demo/ask/stream').set(auth).send({ question: 'What is the score?', history })).status).toBe(400);
+    });
+  });
+
   it('discards an AI answer with invented numbers but keeps a faithful one', async () => {
     let reply = 'The top scorer has 9999 runs!';
     const aiProvider = { name: 'fake', model: 'fake', complete: () => Promise.resolve(reply) };
     const withAi = await environment.start({}, { aiProvider });
-    const askAi = async () => (await api(withAi).post('/api/matches/demo/ask').send({ question: 'What is the score?' })).body as { answer: string; source: string };
+    const askAi = async () => (await api(withAi).post('/api/matches/demo/ask').set(auth).send({ question: 'What is the score?' })).body as { answer: string; source: string };
     const invented = await askAi();
     expect(invented.answer).not.toContain('9999');
     expect(invented.source).toBe('template');

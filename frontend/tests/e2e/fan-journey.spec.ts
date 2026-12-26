@@ -65,6 +65,9 @@ test('chat reaches another fan live', async ({ page, browser, baseURL }) => {
 
 test('Krik AI answers from the match and admits what it does not know', async ({ page }) => {
   await page.goto('/krik-ai');
+  await expect(page.getByLabel('Your question')).toHaveCount(0);
+  await signUp(page);
+  await page.goto('/krik-ai');
   await page.getByRole('button', { name: 'What is the current run rate?' }).click();
   await expect(page.getByText(/current run rate is [\d.]+/)).toBeVisible();
   await page.getByLabel('Your question').fill('What is the weather like in Mumbai?');

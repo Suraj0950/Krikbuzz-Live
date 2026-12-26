@@ -14,6 +14,8 @@ export const PREDICTION_POINTS = { exact: 10, adjacent: 3, miss: 0 } as const;
 export const CHAT_MAX_LENGTH = 280;
 export const CHAT_RATE_LIMIT = { max: 5, windowMs: 10_000 } as const;
 export const QUESTION_MAX_LENGTH = 300;
+/** How much of a conversation goes along with a follow-up question. */
+export const ASK_HISTORY = { turns: 3, answerLength: 600 } as const;
 
 export const UNKNOWN_ANSWER = "I don't have enough verified match data to answer that yet.";
 

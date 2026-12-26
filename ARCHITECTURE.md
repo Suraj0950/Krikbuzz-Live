@@ -21,7 +21,7 @@ flowchart LR
   pubsub --> hub
   hub -->|replay, reconcile| mongo
   queue --> worker[Workers<br/>SERVICES=worker]
-  worker --> llm[Gemini / Groq / OpenRouter]
+  worker --> llm[Claude / Gemini / Groq / OpenRouter]
   worker -->|commentary| mongo
   worker -->|commentary| pubsub
   api --> llm
@@ -151,11 +151,11 @@ stateDiagram-v2
 
 ## AI
 
-Every call goes through [`AiClient`](backend/src/ai/aiClient.ts), which returns `null` when AI is disabled, slow, failing or over budget. Each caller therefore has to have a fallback. Background commentary may use at most 60% of the request budget, so questions and moderation still get through.
+Every call goes through [`AiClient`](backend/src/ai/aiClient.ts), which returns `null` when AI is disabled, slow, failing or over budget. Each caller therefore has to have a fallback. Background commentary may use at most 80% of the request budget, so questions and moderation still get through.
 
 **Commentary.** The ball is broadcast first. A BullMQ job then asks the model for one sentence using only that ball's fields. The text is discarded for a template if it contains a number, player or outcome that the ball does not. A repair pass fills in lines whose job was lost.
 
-**Ask the Match.**
+**Ask the Match** (`POST /ask`).
 
 ```mermaid
 flowchart LR
@@ -173,6 +173,8 @@ flowchart LR
 ```
 
 The model never sees raw data and never calculates. At worst it can choose the wrong known question or phrase a correct fact awkwardly.
+
+**Krik AI** (`POST /ask/stream`), which the interface uses, is a real conversation. The model reads the whole verified scorecard, plus the computed answer when there is one, and replies in its own words. [`isFaithful`](backend/src/ai/grounding.ts) then checks the finished reply before the fan sees any of it: every figure must be on the scorecard, a figure in a sentence about a player must be that player's or the match's, and the players in the computed answer must be named. A reply that fails is replaced by the computed answer or the fixed refusal. The check covers figures and names, not opinions, and it reads number words in English only, so the prompt asks for digits. This endpoint needs a login, because each question sends the whole scorecard to the provider.
 
 ## Chat moderation
 

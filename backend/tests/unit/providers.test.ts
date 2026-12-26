@@ -56,6 +56,44 @@ describe('AI providers', () => {
     expect(seen.body).toMatchObject({ generationConfig: { responseMimeType: 'application/json' } });
   });
 
+  describe('Claude', () => {
+    const message = (text: string, stopReason = 'end_turn') => ({
+      id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason: stopReason, stop_sequence: null,
+      content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text }], usage: { input_tokens: 1, output_tokens: 1 },
+    });
+    const conversation = {
+      system: 'be brief',
+      messages: [{ role: 'user' as const, content: 'hi' }, { role: 'assistant' as const, content: 'hello' }, { role: 'user' as const, content: 'score?' }],
+    };
+    const claude = () => createProvider(loadEnv({ AI_PROVIDER: 'claude', AI_API_KEY: 'secret-key', AI_BASE_URL: baseUrl }))!;
+    const converse = () => claude().converse!(conversation, AbortSignal.timeout(2000));
+
+    it('holds a conversation with the chosen model', async () => {
+      reply = { status: 200, body: message('120/3 after 14') };
+      expect(await converse()).toBe('120/3 after 14');
+      expect(seen.url).toMatch(/^\/v1\/messages/);
+      expect(JSON.stringify(seen.headers)).toContain('secret-key');
+      expect(seen.body).toMatchObject({ model: 'claude-opus-5-6', fallbacks: 'default', ...conversation });
+    });
+
+    it('gives the short jobs to the cheapest model, which has no fallbacks, and unwraps fenced JSON', async () => {
+      reply = { status: 200, body: message('```json\n{"allowed":true}\n```') };
+      expect(await claude().complete(request, AbortSignal.timeout(2000))).toBe('{"allowed":true}');
+      expect(seen.body).toMatchObject({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'hello' }] });
+      expect(seen.body).not.toHaveProperty('fallbacks');
+    });
+
+    it.each(['refusal', 'max_tokens'])('rejects a reply that ended with %s', async (stopReason) => {
+      reply = { status: 200, body: message('Half', stopReason) };
+      await expect(converse()).rejects.toThrow(stopReason);
+    });
+
+    it('rejects a bad key', async () => {
+      reply = { status: 401, body: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } };
+      await expect(converse()).rejects.toThrow('401');
+    });
+  });
+
   it('rejects errors, unexpected shapes and slow answers', async () => {
     reply = { status: 429, body: { error: 'quota' } };
     await expect(complete('groq')).rejects.toThrow('HTTP 429');
