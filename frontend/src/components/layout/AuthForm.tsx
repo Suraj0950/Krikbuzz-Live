@@ -1,7 +1,8 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { z } from 'zod';
 import { Button } from '@/components/ui/Button';
+import { FanShirt } from '@/components/ui/FanShirt';
 import { TextField } from '@/components/ui/TextField';
 import { ApiError, errorMessage } from '@/services/api';
 import { AuthBackdrop } from './AuthBackdrop';
@@ -25,6 +26,8 @@ interface AuthFormProps<Schema extends z.ZodType> {
   onSubmit: (values: z.output<Schema>) => Promise<void>;
   footer: ReactNode;
 }
+
+const FIELD_ICONS = { text: UserRound, email: Mail, password: LockKeyhole };
 
 type FieldErrors = Record<string, string>;
 
@@ -65,28 +68,40 @@ export function AuthForm<Schema extends z.ZodType>({ title, subtitle, submitLabe
     }
   };
 
+  // Only signup asks for a name, and prints it on a shirt as the fan types.
+  const shirtName = fields.some(({ name }) => name === 'name') ? (values.name ?? '') : null;
+
   return (
-    <div className="relative isolate grid items-center gap-14 py-4 sm:py-10 lg:min-h-[calc(100dvh-14rem)] lg:grid-cols-[minmax(0,1fr)_27rem]">
-      <AuthBackdrop />
-      <div className="mx-auto w-full max-w-md lg:order-last">
-      <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
-      <p className="mt-2 text-ink/80">{subtitle}</p>
-      <form noValidate onSubmit={(event) => void submit(event)} className="mt-7 space-y-5 rounded-card glass p-5 max-lg:bg-stand/88 lg:backdrop-blur-xl sm:p-7">
-        {formError && <p role="alert" className="rounded-xl bg-danger/12 px-4 py-3 text-sm text-danger">{formError}</p>}
-        {fields.map(({ name, label, type, autoComplete, hint }) => (
-          <TextField key={name} name={name} label={label} hint={hint} error={errors[name]} autoComplete={autoComplete} required
-            type={type === 'password' && isPasswordVisible ? 'text' : type}
-            value={values[name] ?? ''}
-            onChange={(event) => { setValues({ ...values, [name]: event.target.value }); setErrors({ ...errors, [name]: '' }); }}
-            trailing={type === 'password' && (
-              <button type="button" onClick={() => setIsPasswordVisible(!isPasswordVisible)} aria-label={isPasswordVisible ? 'Hide password' : 'Show password'} className="grid size-10 place-items-center rounded-lg text-muted hover:text-ink">
-                {isPasswordVisible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
-              </button>
-            )} />
-        ))}
-        <Button type="submit" isLoading={isSubmitting} className="w-full">{submitLabel}</Button>
-      </form>
-      <p className="mt-5 text-center text-sm text-ink/80">{footer}</p>
+    <div className="relative isolate grid items-center gap-14 py-2 sm:py-8 lg:min-h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,1fr)_28rem]">
+      <AuthBackdrop shirtName={shirtName} />
+      <div className="mx-auto w-full max-w-md animate-rise rounded-card glass ticket bg-stand/88! [--stub:4.5rem] lg:backdrop-blur-xl">
+        <div className="h-1.5 bg-linear-to-r from-pitch to-lime" />
+        <form noValidate onSubmit={(event) => void submit(event)} className="space-y-5 p-5 sm:p-8">
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+              <p className="mt-2 text-sm text-pretty text-ink/75 sm:text-base">{subtitle}</p>
+            </div>
+            {shirtName !== null && <FanShirt name={shirtName} className="size-24 lg:hidden" />}
+          </div>
+          {formError && <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/12 px-4 py-3 text-sm text-danger">{formError}</p>}
+          {fields.map(({ name, label, type, autoComplete, hint }) => (
+            <TextField key={name} name={name} label={label} hint={hint} error={errors[name]} icon={FIELD_ICONS[type]} autoComplete={autoComplete} required
+              type={type === 'password' && isPasswordVisible ? 'text' : type}
+              value={values[name] ?? ''}
+              onChange={(event) => { setValues({ ...values, [name]: event.target.value }); setErrors({ ...errors, [name]: '' }); }}
+              trailing={type === 'password' && (
+                <button type="button" onClick={() => setIsPasswordVisible(!isPasswordVisible)} aria-label={isPasswordVisible ? 'Hide password' : 'Show password'} className="grid size-10 place-items-center rounded-lg text-muted hover:text-ink">
+                  {isPasswordVisible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+                </button>
+              )} />
+          ))}
+          <Button type="submit" size="lg" isLoading={isSubmitting} className="group w-full">
+            {submitLabel}
+            {!isSubmitting && <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />}
+          </Button>
+        </form>
+        <p className="mx-5 flex h-(--stub) items-center justify-between gap-3 border-t-2 border-dashed border-white/15 text-sm text-ink/80 sm:mx-8">{footer}</p>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingBlock } from '@/components/ui/states';
 import { useLiveMatch } from '@/context/LiveMatchProvider';
 import { useMyPredictions } from '@/hooks/useFanData';
 import { errorMessage } from '@/services/api';
+import { cn } from '@/utils/cn';
 
 export function PredictionStatsGrid({ stats }: { stats: PredictionStats }) {
   const items = [['Points', stats.points], ['Exact', stats.correct], ['Close', stats.adjacent], ['Accuracy', `${stats.accuracy}%`]] as const;
@@ -27,7 +28,8 @@ function Outcome({ prediction }: { prediction: Prediction }) {
   return <Badge tone={prediction.points === 10 ? 'pitch' : prediction.points > 0 ? 'lime' : 'neutral'}>{prediction.points > 0 ? `+${prediction.points}` : '0'} points</Badge>;
 }
 
-export function PredictionHistory() {
+/** `showStats` is off where the page already shows the totals. */
+export function PredictionHistory({ showStats = true }: { showStats?: boolean }) {
   const { matchId } = useLiveMatch();
   const query = useMyPredictions(matchId);
   if (query.fetchStatus === 'idle' && query.isPending) return null; // Logged out.
@@ -38,8 +40,8 @@ export function PredictionHistory() {
         : query.data.predictions.length === 0 ? <EmptyState icon={Target} title="No predictions yet">Call the next over to get on the leaderboard.</EmptyState>
         : (
           <>
-            <PredictionStatsGrid stats={query.data.stats} />
-            <ul className="mt-3 divide-y divide-line/50">
+            {showStats && <PredictionStatsGrid stats={query.data.stats} />}
+            <ul className={cn('divide-y divide-line/50', showStats && 'mt-3')}>
               {query.data.predictions.map((prediction) => (
                 <li key={prediction.id} className="flex items-center gap-3 py-3 text-sm">
                   <div className="min-w-0 flex-1">

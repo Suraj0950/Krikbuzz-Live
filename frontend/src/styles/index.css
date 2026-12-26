@@ -39,6 +39,11 @@
   @keyframes rise {
     from { opacity: 0; transform: translateY(0.75rem); }
   }
+  --animate-shimmer: shimmer 2s linear infinite;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: 0% 0; }
+  }
   --animate-camera-flash: camera-flash 5s ease-in-out infinite;
   @keyframes camera-flash {
     0%, 92%, 100% { opacity: 0; }
@@ -88,6 +93,22 @@
     radial-gradient(26rem 14rem at 100% 110%, color-mix(in oklab, var(--team) 18%, transparent), transparent 70%),
     rgb(12 19 33 / 0.72);
   background-origin: border-box;
+}
+
+/* A match ticket: a notch on each side where the stub, --stub tall, tears off the bottom. */
+@utility ticket {
+  mask-image:
+    radial-gradient(circle 0.75rem at 0 calc(100% - var(--stub)), transparent 96%, #000),
+    radial-gradient(circle 0.75rem at 100% calc(100% - var(--stub)), transparent 96%, #000);
+  mask-composite: intersect;
+}
+
+/* Words with light passing over them while Krik AI works. */
+@utility shimmer-text {
+  background: linear-gradient(100deg, var(--color-muted) 40%, var(--color-ink) 50%, var(--color-muted) 60%) 0 0 / 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
 }
 
 /* Glass lit in the brand colours, for Krik AI. */

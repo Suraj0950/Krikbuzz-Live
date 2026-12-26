@@ -7,7 +7,7 @@ const VARIANTS = {
   secondary: 'bg-white/8 text-ink ring-1 ring-inset ring-white/12 hover:bg-white/14',
   ghost: 'text-muted hover:bg-raised hover:text-ink',
 };
-const SIZES = { sm: 'h-9 px-3 text-sm', md: 'h-11 px-5 text-sm', icon: 'size-11' };
+const SIZES = { sm: 'h-9 px-3 text-sm', md: 'h-11 px-5 text-sm', lg: 'h-13 px-6 text-base', icon: 'size-11' };
 
 export const buttonStyles = (variant: keyof typeof VARIANTS = 'primary', size: keyof typeof SIZES = 'md', extra?: string): string =>
   cn(
