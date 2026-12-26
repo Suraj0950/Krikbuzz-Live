@@ -24,7 +24,8 @@ services:
       - { key: MONGODB_URI, sync: false }
       - key: REDIS_URL
         fromService: { type: keyvalue, name: krikbuzz-redis, property: connectionString }
-      - { key: FRONTEND_URL, sync: false }
+      # The only site browsers may call this API from. Must match the Vercel address, without a trailing slash.
+      - { key: FRONTEND_URL, value: https://krikbuzz-live-22gi.vercel.app }
       - { key: ADMIN_EMAIL, sync: false }
       - { key: ADMIN_PASSWORD, sync: false }
       # none, claude, gemini, groq or openrouter
