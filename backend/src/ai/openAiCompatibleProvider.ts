@@ -11,6 +11,11 @@ export function createOpenAiCompatibleProvider(options: {
   apiKey: string;
   model: string;
   baseUrl: string;
+  maxTokens?: number;
+  /** OpenRouter tries this one when `model` is down or rate-limited. */
+  fallbackModel?: string;
+  /** OpenRouter's setting for how much a model may think before it answers. */
+  reasoning?: { effort: 'low' };
 }): LlmProvider {
   return {
     name: options.name,
@@ -20,8 +25,9 @@ export function createOpenAiCompatibleProvider(options: {
         `${options.baseUrl}/chat/completions`,
         { Authorization: `Bearer ${options.apiKey}` },
         {
-          model: options.model,
-          max_tokens: MAX_OUTPUT_TOKENS,
+          ...(options.fallbackModel ? { models: [options.model, options.fallbackModel] } : { model: options.model }),
+          max_tokens: options.maxTokens ?? MAX_OUTPUT_TOKENS,
+          ...(options.reasoning && { reasoning: options.reasoning }),
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user },

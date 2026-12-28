@@ -70,8 +70,11 @@ export async function startApplication(env: Env, logger: Logger, overrides: Over
   const prefix = env.REDIS_PREFIX;
   const bus = new EventBus(redis.commands, redis.subscriber, prefix, logger);
   const limiter = new RateLimiter(redis.commands, prefix, logger);
+  const aiProvider = overrides.aiProvider === undefined ? createProvider(env) : overrides.aiProvider;
+  if (aiProvider) logger.info({ provider: aiProvider.name, model: aiProvider.model, scope: env.AI_SCOPE }, 'AI is on');
+  else logger.warn('AI is off, so answers are computed. Set both AI_PROVIDER and AI_API_KEY to turn it on');
   const ai = new AiClient(
-    overrides.aiProvider === undefined ? createProvider(env) : overrides.aiProvider,
+    aiProvider,
     limiter,
     metrics,
     logger,

@@ -66,6 +66,11 @@ export function createProvider(env: Env): LlmProvider | null {
         apiKey,
         model: model ?? 'openai/gpt-oss-20b',
         baseUrl: baseUrl ?? 'https://openrouter.ai/api/v1',
+        // Most free models reason first, and an answer is empty if that uses up the limit.
+        maxTokens: 4000,
+        reasoning: { effort: 'low' },
+        // Free models are often rate-limited. A paid choice never falls back to a random free one.
+        fallbackModel: model?.endsWith(':free') ? 'openrouter/free' : undefined,
       });
   }
 }

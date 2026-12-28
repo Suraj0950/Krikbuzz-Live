@@ -48,6 +48,25 @@ describe('AI providers', () => {
     });
   });
 
+  it('leaves OpenRouter models room to answer after reasoning', async () => {
+    reply = { status: 200, body: { choices: [{ message: { content: 'Four!' } }] } };
+    await complete('openrouter');
+    expect(seen.body).toMatchObject({ max_tokens: 4000, reasoning: { effort: 'low' } });
+    reply = { status: 200, body: { choices: [{ message: { content: null }, finish_reason: 'length' }] } };
+    await expect(complete('openrouter')).rejects.toThrow();
+  });
+
+  it('gives only free OpenRouter models a free fallback', async () => {
+    reply = { status: 200, body: { choices: [{ message: { content: 'Four!' } }] } };
+    const ask = (model: string) =>
+      createProvider(loadEnv({ AI_PROVIDER: 'openrouter', AI_API_KEY: 'k', AI_BASE_URL: baseUrl, AI_MODEL: model }))!.complete(request, AbortSignal.timeout(2000));
+    await ask('some/model:free');
+    expect(seen.body).toMatchObject({ models: ['some/model:free', 'openrouter/free'] });
+    await ask('some/model');
+    expect(seen.body).toMatchObject({ model: 'some/model' });
+    expect(seen.body).not.toHaveProperty('models');
+  });
+
   it('speaks generateContent to Gemini and keeps the key out of the URL', async () => {
     reply = { status: 200, body: { candidates: [{ content: { parts: [{ text: 'Four' }, { text: '!' }] } }] } };
     expect(await complete('gemini')).toBe('Four!');
