@@ -31,3 +31,7 @@ services:
       # none, claude, gemini, groq or openrouter
       - { key: AI_PROVIDER, sync: false }
       - { key: AI_API_KEY, sync: false }
+      # A free OpenRouter model. Change it together with AI_PROVIDER.
+      - { key: AI_MODEL, value: "nvidia/nemotron-3.5-super-vl:free" }
+      # AI for fans' questions only: commentary on every ball would use up the free daily limit in minutes.
+      - { key: AI_SCOPE, value: questions }
